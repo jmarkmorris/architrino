@@ -1,6 +1,8 @@
 #include "architrino/eom/EquationRegistry.hpp"
 #include "architrino/eom/Checkpoint.hpp"
+#include "architrino/eom/Decimal.hpp"
 #include "EquationSourceIdentity.hpp"
+#include "ResearchEquationProvider.hpp"
 
 namespace architrino::eom {
 std::string logarithmic_capability_json();
@@ -44,6 +46,13 @@ ResolvedEquationModel inspect_equation_model(
   const bool surface = request.surface_geometry.has_value();
   const bool logarithmic = logarithmic_equation_selected(request);
   const bool legacy = descriptor.id == "canonical/v1" && selected.speed_domain == "unrestricted";
+  DisplayEvaluationRequest display_model;
+  select_research_display_equation(request, display_model);
+  const bool causal_band = display_model.research_equation == DisplayResearchEquation::triangular_reception;
+  const std::string model_binding = surface
+      ? (logarithmic ? "logarithmic_surface/v1" : "master_equation_surface/v1")
+      : logarithmic ? "logarithmic-potential/v1"
+      : descriptor.id == "canonical/v1" ? "master_eom_binding/v1" : descriptor.id;
   const std::string json =
       "{\"build\":" + equation_build_identity_json() +
       ",\"compositionId\":" + equation_json_quote(descriptor.id) +
@@ -56,10 +65,12 @@ ResolvedEquationModel inspect_equation_model(
       ",\"identityScope\":\"resolved-model-bound-by-v8-with-original-preparation-and-numerics;v7-unchanged\"" +
       ",\"legacyModelFingerprint\":" +
       (legacy ? equation_json_quote(native_evolution_model_fingerprint(request)) : "null") +
-      (surface ? (logarithmic?",\"modelBindingId\":\"logarithmic_surface/v1\"":",\"modelBindingId\":\"master_equation_surface/v1\"") : logarithmic ? ",\"modelBindingId\":\"logarithmic-potential/v1\"" : ",\"modelBindingId\":\"master_eom_binding/v1\"") +
-      ",\"parameters\":{\"causalWidth\":" + number(request.causal_width) +
-      ",\"chartPolicy\":" + equation_json_quote(request.chart_policy) +
-      ",\"coreScale\":" + number(request.core_scale) +
+      ",\"modelBindingId\":" + equation_json_quote(model_binding) +
+      ",\"parameters\":{\"causalWidth\":" + number(causal_band
+          ? finite_double_token(display_model.causal_width) : request.causal_width) +
+      ",\"chartPolicy\":" + equation_json_quote(causal_band ? "triangular_reception" : request.chart_policy) +
+      ",\"coreScale\":" + number(causal_band
+          ? finite_double_token(display_model.core_scale) : request.core_scale) +
       ",\"coupling\":" + number(request.coupling) +
       ",\"fieldSpeed\":" + number(request.field_speed) +
       (surface ? ",\"surfaceGeometry\":" + SurfaceGeometry(*request.surface_geometry).canonical_json() +
@@ -108,7 +119,7 @@ std::string equation_capabilities_json() {
       ",\"solutionDomain\":\"coherent-subwake-paths-and-strictly-past-partner-roots\""
       ",\"speedDomains\":[\"unrestricted\",\"inclusive\",\"strict\"],\"speedModification\":false"
       ",\"checkpoint\":\"v8-revalidated-publication\",\"wireEvolution\":\"v2\""
-      ",\"reason\":\"Full-slab root, derivative, inclusion, contraction and dense geometry gates; coherent subwake chart remains required\"}," + logarithmic_capability_json() + "," + logarithmic_surface_capability_json() + "]"
+      ",\"reason\":\"Full-slab root, derivative, inclusion, contraction and dense geometry gates; coherent subwake chart remains required\"}," + logarithmic_capability_json() + "," + logarithmic_surface_capability_json() + research_equation_capabilities_json() + "]"
       ",\"executionMethods\":[{\"method\":\"ordinary\",\"default\":true,\"requestSchema\":\"eom_evolution_request/v2\""
       ",\"responseSchema\":\"eom_evolution_response/v2\",\"checkpointSchema\":\"eom_provider_checkpoint/v8\"},"
       "{\"method\":\"canonical_validated_far_step_evolution/v1\",\"default\":false,\"optIn\":\"execution.method\""

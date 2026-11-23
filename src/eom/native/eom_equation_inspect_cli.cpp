@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
         "usage: eom_equation_inspect_cli capabilities|inspect|identity-self-test "
         "[--composition ID --speed-domain DOMAIN --boundary-policy POLICY "
         "--constraint KIND --method METHOD --field-speed TOKEN --coupling TOKEN "
-        "--chart-policy POLICY --causal-width TOKEN --core-scale TOKEN "
+        "--chart-policy POLICY --causal-width TOKEN --core-scale TOKEN --error-bound-checking none|strict "
         "--surface-kind KIND --surface-radius TOKEN --surface-q TOKEN "
         "--surface-major-radius TOKEN --surface-position-tolerance TOKEN "
         "--surface-tangent-velocity-tolerance TOKEN]");
@@ -55,6 +55,8 @@ int main(int argc, char** argv) {
       else if (option == "--chart-policy") request.chart_policy = value;
       else if (option == "--causal-width") request.causal_width = value;
       else if (option == "--core-scale") request.core_scale = value;
+      else if (option == "--error-bound-checking" && (value == "none" || value == "strict"))
+        request.error_bound_checking = value;
       else if (option == "--surface-kind" || option == "--surface-radius" ||
                option == "--surface-q" || option == "--surface-major-radius") {
         if (!request.surface_geometry) request.surface_geometry.emplace();

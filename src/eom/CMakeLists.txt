@@ -54,6 +54,7 @@ add_library(eom_native STATIC
   src/Checkpoint.cpp
   src/EquationPlan.cpp
   src/EquationProvider.cpp
+  src/ResearchEquationProvider.cpp
   src/EquationRegistry.cpp
   src/SurfaceGeometry.cpp
   src/SurfaceConstraint.cpp

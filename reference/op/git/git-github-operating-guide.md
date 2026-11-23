@@ -239,6 +239,8 @@ Separate source directories have distinct working files but still require delibe
 
 ### Linked-worktree adoption and evaluation rejected
 
+**November 11, 2026 design request:** The operator requested an [agent-operated workflow and controlled synthetic test-repository trial plan](multi-agent-worktree-workflow.md) for Claude, Codex and Gemini, with minimal operator work. That proposal reopens design discussion; it is not implemented or trialled and does not authorize production adoption or execute the trial. The existing operating decision below remains in effect until explicitly changed for a selected scope.
+
 **Decision: rejected, not deferred.** The operator rejects temporary/task-managed linked worktrees, permanent linked worktrees and teaching/evaluation experiments, including a disposable toy-repository experiment undertaken for this project. This supersedes the earlier evaluation permission and proposed adoption comparison. Use the existing local checkout by default; do not launch an experiment to revisit the choice without a new explicit operator decision.
 
 This decision does not delete or migrate pre-existing directories, branches, worktrees or evidence. Before any separately authorized operation affecting existing state, preserve unfinished work, verify the runner's directory and branch, account for branches checked out elsewhere, and validate the actual integrated candidate. Existing safeguards remain; the rejected worktree rollout is no longer an unfinished implementation task. The [lesson and decision record](../../priorities/development-process-review/analysis/worktree-learning-and-experiment.md) retains definitions and the rejected experiment design.

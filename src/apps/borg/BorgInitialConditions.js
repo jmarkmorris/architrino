@@ -164,15 +164,17 @@ export function calculateBorgInertialHistoryDepth(
     sampleInterval = 0.01,
     safetyMargin = sampleInterval,
     maximumSeparation = 0,
+    causalWidth = 0,
   } = {},
 ) {
   const speed = Number(fieldSpeed);
   const interval = Number(sampleInterval);
   const margin = Number(safetyMargin);
+  const width = Number(causalWidth);
   if (!Array.isArray(endpointRows) || endpointRows.length === 0) {
     throw new TypeError("Borg inertial history coverage requires endpoint rows.");
   }
-  if (!(speed > 0) || !(interval > 0) || !(margin >= 0)) {
+  if (!(speed > 0) || !(interval > 0) || !(margin >= 0) || !Number.isFinite(width) || width < 0) {
     throw new RangeError("Borg inertial history coverage requires positive field speed and sample interval.");
   }
   let delayUpperBound = 0;
@@ -189,7 +191,7 @@ export function calculateBorgInertialHistoryDepth(
       const separation = vectorDistance(receiver.position, transmitter.position);
       delayUpperBound = Math.max(
         delayUpperBound,
-        separation / (speed - transmitterSpeed),
+        (separation + width) / (speed - transmitterSpeed),
       );
     });
   });
@@ -197,7 +199,7 @@ export function calculateBorgInertialHistoryDepth(
   if (Number.isFinite(separationBound) && separationBound > 0) {
     delayUpperBound = Math.max(
       delayUpperBound,
-      separationBound / (speed - maximumTransmitterSpeed),
+      (separationBound + width) / (speed - maximumTransmitterSpeed),
     );
   }
   return Number((Math.ceil((delayUpperBound + margin) / interval) * interval).toFixed(12));

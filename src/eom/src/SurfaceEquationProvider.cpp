@@ -42,6 +42,10 @@ class SurfaceEquationProvider final : public EquationProvider {
     if (equation_decimal_identity(r.field_speed) != "1e0")
       throw EquationAdmissionError("invalid_normalized_field_speed", "Surface requires exact field_speed=1");
     if (logarithmic_ && !(Interval::decimal_token(r.coupling).lower()>0))throw EquationAdmissionError("invalid_logarithmic_coupling","logarithmic Surface coupling must be positive");
+    if (logarithmic_ && (equation_decimal_identity(r.far_field_enclosure_fraction) != "0" ||
+        r.matched_pair_enclosure_policy != "disabled" || r.validated_population_evidence))
+      throw EquationAdmissionError("unsupported_model_combination",
+          "logarithmic Surface requires direct ordinary sharp interaction rows");
     if (!r.surface_geometry) throw EquationAdmissionError("invalid_geometry", "Surface requires a fixed geometry definition");
     const SurfaceGeometry shape(*r.surface_geometry);
     if (r.chart_policy != "sharp" || !r.joint_histories.empty() || !r.joint_root_point_states.empty() ||
@@ -55,8 +59,33 @@ class SurfaceEquationProvider final : public EquationProvider {
       throw EquationAdmissionError("invalid_surface_numerics", "surface tolerances/depth/cell budgets must be positive");
     if(r.surface_geometry->kind=="parallel-rings"){
       if(r.error_bound_checking!="none")throw EquationAdmissionError("unsupported_model_combination","two vertical rings currently require None checking; no certified curve publication is claimed");
-      const auto& d=*r.surface_geometry;const double radius=parse_finite_double(d.radius,"ring radius"),gap=parse_finite_double(d.separation,"ring separation"),t=parse_finite_double(r.start_time,"release time"),tol=1e-9*std::max({1.0,radius,gap});
-      for(const auto& path:r.paths){const auto x=path.history.nominal_position(t),v=path.history.nominal_velocity(t);if(std::min(std::abs(x[0]-gap/2),std::abs(x[0]+gap/2))>tol||std::abs(std::hypot(x[1],x[2])-radius)>tol||std::abs(v[0])>tol||std::abs(x[1]*v[1]+x[2]*v[2])>tol)throw EquationAdmissionError("invalid_curve_preparation","release positions and velocities must lie on their assigned vertical rings");}
+      const auto& d = *r.surface_geometry;
+      const double radius = parse_finite_double(d.radius, "ring radius");
+      const double gap = parse_finite_double(d.separation, "ring separation");
+      const double start = parse_finite_double(r.start_time, "start time");
+      const double tolerance = 1e-9 * std::max({1.0, radius, gap});
+      const bool resuming = !r.continuation_histories.empty();
+      if (resuming && r.continuation_histories.size() != r.paths.size())
+        throw EquationAdmissionError("surface_history_identity_mismatch", "ring continuation population differs from preparation");
+      for (std::size_t i = 0; i < r.paths.size(); ++i) {
+        const auto& path = r.paths[i];
+        const double release = resuming ? path.history.t_end() : start;
+        const double plane = std::copysign(gap / 2, path.history.nominal_position(release)[0]);
+        const auto check_ring = [&](const RetainedHistory& history, double time) {
+          const auto x = history.nominal_position(time);
+          const auto v = history.nominal_velocity(time);
+          if (std::abs(x[0] - plane) > tolerance || std::abs(std::hypot(x[1], x[2]) - radius) > tolerance ||
+              std::abs(v[0]) > tolerance || std::abs(x[1]*v[1] + x[2]*v[2]) > tolerance)
+            throw EquationAdmissionError("invalid_curve_preparation", "positions and velocities must lie on their assigned vertical rings");
+        };
+        check_ring(path.history, release);
+        if (resuming) {
+          const auto& continuation = r.continuation_histories[i];
+          if (continuation.path_id != path.path_id)
+            throw EquationAdmissionError("surface_history_identity_mismatch", "ring continuation path differs from preparation");
+          check_ring(continuation.history, start);
+        }
+      }
     }
     if(r.error_bound_checking=="none")return;
     for (const auto& path : r.paths) {

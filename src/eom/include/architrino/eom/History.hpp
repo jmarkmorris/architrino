@@ -208,6 +208,11 @@ class CubicHistorySegment {
       const Interval& time) const;
   [[nodiscard]] std::array<double, 3> nominal_position(double time) const;
   [[nodiscard]] std::array<double, 3> nominal_velocity(double time) const;
+  [[nodiscard]] std::array<double, 3> nominal_acceleration(double time) const;
+  // Local polynomial evaluation for callers that already located the segment.
+  [[nodiscard]] std::array<double, 3> position_at_local_time(double local) const;
+  [[nodiscard]] std::array<double, 3> velocity_at_local_time(double local) const;
+  [[nodiscard]] std::array<double, 3> acceleration_at_local_time(double local) const;
   [[nodiscard]] IntervalVector correlated_displacement_interval(
       const Interval& reception,
       const Interval& emission) const;
@@ -385,6 +390,7 @@ class RetainedHistory {
   }
   [[nodiscard]] bool covers(const Interval& time) const noexcept;
   [[nodiscard]] std::size_t segment_index_at(double time) const;
+  [[nodiscard]] std::size_t segment_index_at_offset(double origin, double offset) const;
   [[nodiscard]] IntervalVector position_hull(const Interval& time) const;
   [[nodiscard]] IntervalVector correlated_position_hull(
       const Interval& time) const;
@@ -397,6 +403,7 @@ class RetainedHistory {
   [[nodiscard]] HistoryEndpointState endpoint_state_hull() const;
   [[nodiscard]] std::array<double, 3> nominal_position(double time) const;
   [[nodiscard]] std::array<double, 3> nominal_velocity(double time) const;
+  [[nodiscard]] std::array<double, 3> nominal_acceleration(double time) const;
   [[nodiscard]] std::optional<IntervalVector>
   same_segment_correlated_displacement(
       const Interval& reception,

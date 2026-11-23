@@ -2,6 +2,9 @@
 #include "architrino/eom/DisplayEvaluation.hpp"
 #include "architrino/eom/Decimal.hpp"
 #include "architrino/eom/EquationRegistry.hpp"
+#include "architrino/eom/MatchedPairEnclosure.hpp"
+#include "architrino/eom/ValidatedFarStep.hpp"
+#include "ResearchEquationProvider.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -11,6 +14,27 @@
 namespace architrino::eom {
 namespace eom=architrino::eom;
 namespace {
+// The fixed-step clock adds plain decimals. Expand finite scientific notation
+// once at admission so repeated steps keep the precision of the input tokens.
+std::string plain_display_time(const std::string& token) {
+  (void)parse_finite_double(token, "display time");
+  if (validated_far_step_plain_decimal(token)) return token;
+  const auto normalized = equation_decimal_identity(token);
+  if (normalized == "0") return normalized;
+  const auto separator = normalized.find('e');
+  const bool negative = normalized.front() == '-';
+  const std::size_t first_digit = negative ? 1 : 0;
+  std::string digits = normalized.substr(first_digit, separator - first_digit);
+  const int exponent = std::stoi(normalized.substr(separator + 1));
+  if (exponent >= 0) {
+    digits.append(exponent, '0');
+  } else {
+    const auto scale = static_cast<std::size_t>(-exponent);
+    if (digits.size() <= scale) digits.insert(0, scale + 1 - digits.size(), '0');
+    digits.insert(digits.size() - scale, ".");
+  }
+  return negative ? "-" + digits : digits;
+}
 bool is_exact_history_storage_failure(const std::string& s){return s.find("exact history")!=std::string::npos||s.find("exact_history")!=std::string::npos;}
 IntervalVector point_box(const std::array<double,3>& x){return {Interval::point(x[0]),Interval::point(x[1]),Interval::point(x[2])};}
 void project_surface(const SurfaceGeometryDefinition& definition,std::array<double,3>& x,std::array<double,3>& v){
@@ -44,13 +68,15 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
     throw std::invalid_argument("exploratory paths require unique identities");
   double current_time =
       eom::parse_finite_double(request.start_time, "display start time");
-  const double requested_end =
-      eom::parse_finite_double(request.end_time, "display end time");
-  const double requested_step =
-      eom::parse_finite_double(request.initial_step, "display initial step");
-  if (!std::isfinite(current_time) || !std::isfinite(requested_end) ||
-      !std::isfinite(requested_step) || !(requested_end > current_time) ||
-      !(requested_step > 0.0)) {
+  std::string clock_time = plain_display_time(request.start_time);
+  const std::string requested_end = plain_display_time(request.end_time);
+  std::string step = plain_display_time(request.initial_step);
+  if (!request.maximum_step.empty()) {
+    const auto maximum = plain_display_time(request.maximum_step);
+    if (compare_exact_decimal_tokens(maximum, step) < 0) step = maximum;
+  }
+  if (compare_exact_decimal_tokens(requested_end, clock_time) <= 0 ||
+      compare_exact_decimal_tokens(step, "0") <= 0) {
     throw std::invalid_argument("display_invalid_evaluation_request");
   }
   std::vector<eom::NativePublishedPath> histories=request.continuation_histories;
@@ -91,7 +117,7 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
         .steps = {},
         .accepted_step_count = 0U,
         .rejected_step_count = 0U,
-        .controller_step_size = request.initial_step,
+        .controller_step_size = step,
         .halt_code = "memory_budget_exhausted",
         .evidence_status = "failed",
         .memory_budget_bytes = request.memory_budget_bytes,
@@ -104,13 +130,23 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
   std::vector<SurfaceReceiverDiagnostic> diagnostics;
   std::string current_time_token = request.start_time;
   std::string halt_code;
-  while (current_time < requested_end) {
+  while (current_time_token != request.end_time) {
     if(request.cancellation_requested && request.cancellation_requested()){halt_code="cancelled_at_accepted_boundary";break;}
     if(memory_estimate_bytes + static_cast<long double>(accepted_steps-request.initial_accepted_step_count)*histories.size()*4096 > request.memory_budget_bytes){halt_code="memory_budget_exhausted";break;}
     if (accepted_steps >= request.max_step_attempts) {
       halt_code = "numeric_resource_limit_exhausted";
       break;
     }
+    const auto next_tick = validated_far_step_decimal_sum(clock_time, step);
+    const bool final_tick = compare_exact_decimal_tokens(next_tick, requested_end) >= 0;
+    const auto& end_time_token = final_tick ? request.end_time : next_tick;
+    const double end_time = parse_finite_double(end_time_token, "display step end");
+    if (!(end_time > current_time)) {
+      halt_code = "display_time_resolution_exhausted";
+      break;
+    }
+    // Nominal history polynomials evaluate at this binary64 local offset.
+    const double dt = end_time - current_time;
     eom::DisplayEvaluationRequest display_request{
         .paths = {},
         .reception_time = current_time,
@@ -141,6 +177,8 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
     }
     display_request.allow_regulation = request.chart_policy != "sharp";
     display_request.radial_kernel = logarithmic_equation_selected(request)?RadialKernel::logarithmic_inverse_distance:RadialKernel::canonical_inverse_square;
+    display_request.step_duration = dt;
+    select_research_display_equation(request, display_request);
     const auto evaluated = eom::evaluate_display_acceleration(display_request);
     if (evaluated.status != "display_evaluated") {
       if (is_exact_history_storage_failure(evaluated.failure_code)) {
@@ -159,15 +197,6 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
       acceleration_by_path.emplace(
           receiver.receiver_path_id, receiver.acceleration);
     }
-    const double rounding = 64 * std::numeric_limits<double>::epsilon() *
-        std::max({1.0,std::abs(current_time),std::abs(requested_end)});
-    const double end_time = requested_end-current_time <= requested_step+rounding
-        ? requested_end : current_time+requested_step;
-    const std::string end_time_token = end_time == requested_end
-        ? request.end_time
-        : display_decimal_token(end_time);
-    if(!(end_time>current_time))throw std::runtime_error("display_time_resolution_exhausted");
-    const double dt=end_time-current_time;
     std::vector<SurfaceReceiverDiagnostic> step_diagnostics;
     std::vector<eom::NativePublishedPath> next_histories;
     next_histories.reserve(histories.size());
@@ -196,7 +225,9 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
       eom::CubicCoefficientTokens coefficients{};
       double position_scale = 1.0;
       double velocity_scale = 1.0;
+      std::array<double,3> endpoint_velocity{};
       for (std::size_t axis = 0U; axis < 3U; ++axis) {
+        endpoint_velocity[axis] = velocity[axis] + dt * acceleration[axis];
         coefficients[axis] = {
             display_decimal_token(position[axis]),
             display_decimal_token(velocity[axis]),
@@ -207,13 +238,23 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
         velocity_scale = std::max(velocity_scale, std::abs(velocity[axis]));
       }
       if(request.surface_geometry){
-        std::array<double,3> next_position{},next_velocity{};
-        for(std::size_t axis=0;axis<3;++axis){next_position[axis]=position[axis]+dt*velocity[axis]+0.5*dt*dt*acceleration[axis];next_velocity[axis]=velocity[axis]+dt*acceleration[axis];}
-        project_surface(*request.surface_geometry,next_position,next_velocity);
-        for(std::size_t axis=0;axis<3;++axis){const double delta=next_position[axis]-position[axis];coefficients[axis][2]=display_decimal_token(3*delta/(dt*dt)-(2*velocity[axis]+next_velocity[axis])/dt);coefficients[axis][3]=display_decimal_token(-2*delta/(dt*dt*dt)+(velocity[axis]+next_velocity[axis])/(dt*dt));}
+        std::array<double,3> next_position{};
+        for (std::size_t axis = 0; axis < 3; ++axis) {
+          next_position[axis] = position[axis] + dt * velocity[axis] + 0.5 * dt * dt * acceleration[axis];
+        }
+        project_surface(*request.surface_geometry, next_position, endpoint_velocity);
+        for (std::size_t axis = 0; axis < 3; ++axis) {
+          const double delta = next_position[axis] - position[axis];
+          coefficients[axis][2] = display_decimal_token(3 * delta / (dt*dt) - (2*velocity[axis] + endpoint_velocity[axis]) / dt);
+          coefficients[axis][3] = display_decimal_token(-2 * delta / (dt*dt*dt) + (velocity[axis] + endpoint_velocity[axis]) / (dt*dt));
+        }
+      }
+      if (research_equation_requires_subwake_history(display_request.research_equation) &&
+          std::hypot(endpoint_velocity[0], endpoint_velocity[1], endpoint_velocity[2]) >= 1) {
+        halt_code = "display_variant_subwake_history_required";
+        break;
       }
       if(request.equation_selection && request.equation_selection->speed_domain!="unrestricted"){
-        std::array<double,3> endpoint_velocity{};for(std::size_t axis=0;axis<3;++axis)endpoint_velocity[axis]=velocity[axis]+dt*acceleration[axis];
         const double speed=std::hypot(endpoint_velocity[0],endpoint_velocity[1],endpoint_velocity[2]);
         if(speed>1 || (request.equation_selection->speed_domain=="strict" && speed>=1)){halt_code="speed_domain_point_boundary";break;}
       }
@@ -237,6 +278,7 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
     histories = std::move(next_histories);
     current_time = end_time;
     current_time_token = end_time_token;
+    clock_time = final_tick ? requested_end : next_tick;
     ++accepted_steps;
     if (request.accepted_paths_callback) request.accepted_paths_callback(accepted_steps, current_time_token, histories);
     if(request.accepted_step_callback)request.accepted_step_callback(accepted_steps,current_time_token);
@@ -254,7 +296,7 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
       .steps = {},
       .accepted_step_count = accepted_steps,
       .rejected_step_count = request.initial_rejected_step_count,
-      .controller_step_size = request.initial_step,
+      .controller_step_size = step,
       .halt_code = completed ? "" : halt_code,
       .evidence_status = completed ? "display-only" : "failed",
       .memory_budget_bytes = request.memory_budget_bytes,

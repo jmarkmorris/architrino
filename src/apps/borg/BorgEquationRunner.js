@@ -1,4 +1,4 @@
-import {unconstrainedEquationSelection} from '../shared/UnconstrainedEquationSelection.js';
+import {unconstrainedEquationSelection, unconstrainedResearchEquation} from '../shared/UnconstrainedEquationSelection.js';
 import {createEomV2HttpClient} from '../shared/EomV2HttpClient.js';
 import {evaluateEomCubicHistoryAtTime} from '../shared/EomCubicHistoryEvaluation.mjs';
 import {createBorgEomShadowRunConfig,createBorgContinuousRetainedHistories,validateBorgInitialRetainedHistories} from './BorgEomShadowRunner.js';
@@ -9,6 +9,9 @@ export function createBorgEquationRunner(manifest,options={}){
   const config=Object.freeze({...createBorgEomShadowRunConfig(manifest,options),memoryBudgetBytes:1024*1024*1024});
   const seeds=options.initialRetainedHistories?validateBorgInitialRetainedHistories(options.initialRetainedHistories,config):createBorgContinuousRetainedHistories(options.initialFrameRows,manifest,{historyStartTime:config.historyStartTime,historyEndTime:config.startTime,expectedPathCount:config.pathCount});
   const selection=unconstrainedEquationSelection(options),{compositionId,speedDomain}=selection,checking=config.runGrade==='display'?'none':'strict';
+  const research = unconstrainedResearchEquation(compositionId);
+  if (research && checking !== 'none') throw new Error('This variant requires Error bound checking None.');
+  if (research?.pairOnly && seeds.length !== 2) throw new Error('Generate a distribution with two paths to run this variant.');
   const client=createEomV2HttpClient(),controller=new AbortController();
   let target=config.targetDuration,next=config.startTime,index=0,started=false,finished=false,failure=null,checkpoint=null,request=null,task=null,wake;
   const queue=[];

@@ -1,4 +1,4 @@
-import {unconstrainedEquationSelection} from '../shared/UnconstrainedEquationSelection.js';
+import {unconstrainedEquationSelection, unconstrainedResearchEquation} from '../shared/UnconstrainedEquationSelection.js';
 import { ERROR_BOUND_CHECKING_DEFAULT, errorBoundChecking } from '../shared/ErrorBoundChecking.js';
 import { pulsePreparation, scaledDecimal } from './LatticePulsePreparation.js';
 import { canonicalJson } from '../shared/EomExecutionIdentity.js';
@@ -12,6 +12,10 @@ const decimal = value => typeof value === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.
 // never the implicit ancient nonlinear history of the infinite theorem.
 export function createLatticeDisturbanceExperiment(settings = {}, runId = `lattice-patch-${globalThis.crypto.randomUUID()}`) {
   errorBoundChecking({ numerics: { errorBoundChecking: settings.errorBoundChecking ?? ERROR_BOUND_CHECKING_DEFAULT } });
+  const research = unconstrainedResearchEquation(settings.compositionId);
+  if (research?.pairOnly) throw new Error('This variant requires a two-path experiment in Borg.');
+  if (research && (settings.errorBoundChecking ?? ERROR_BOUND_CHECKING_DEFAULT) !== 'none')
+    throw new Error('This variant requires Error bound checking None.');
   if (settings.preparation) return createPulseExperiment(settings, runId);
   const { side = 3, amplitude = '0.02', axis = 'x', duration = '0.01' } = settings;
   if (![2, 3, 4].includes(side) || !axes.includes(axis) || !decimal(amplitude) || Number(amplitude) < 0 || Number(amplitude) > .2 || !decimal(duration) || Number(duration) <= 0 || Number(duration) > .1) throw new Error('Choose 2–4 sites per edge, displacement 0–0.2 and duration greater than zero and at most 0.1.');
