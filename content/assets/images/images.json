@@ -4,6 +4,612 @@
   "storageRoot": "content/assets/images/",
   "images": [
     {
+      "id": "smooth-dense-fast-periodic-cube",
+      "title": "Fast neutral populations in two periodic cubes",
+      "description": "Cumulative distribution of release acceleration for four matched populations under a tenfold change in cube side, and measured early velocity changes for the first dense population.",
+      "path": "content/assets/images/codex-generated/smooth-dense-fast-periodic-cube.png",
+      "mediaType": "image/png",
+      "dimensions": {"width": 1344, "height": 528},
+      "fileSizeBytes": 111432,
+      "sha256": "3e9fbc305946b6acd2228083bc25a982e0135cc228534b5dff092016e0e688fe",
+      "dateCreated": "2026-11-24",
+      "dateImported": "2026-11-24",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-cube-fast-summary.py --base .local-data/smooth-fast-cube --figure content/assets/images/codex-generated/smooth-dense-fast-periodic-cube.png; consumes coast/field and reference CSVs for seeds 201–204 and weak/coast201-h625e8.csv.",
+        "accessedDate": "2026-11-24"
+      },
+      "creators": [{"name": "Codex (OpenAI), working for the Architrino project", "role": "figure author and numerical analysis"}],
+      "license": {"rightsStatus": "project-owned", "label": "Project license", "rationale": "Created from project research simulations.", "requiresAttribution": false},
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {"intendedUses":["research record figure"],"usedBy":["reference/priorities/master-equation-closure/lattice-research/analysis/smooth-dense-fast-cube-2026-11-24.md"]},
+      "selectionNotes": ["Smooth short-range reception with a sharp moving prehistory. The second panel shows a numerical continuous-velocity solution over an early finite interval. Both populations used 512 members of each polarity."]
+    },
+    {
+      "id": "smooth-periodic-trio-candidate",
+      "title": "Three members in a 1,025-member periodic cube",
+      "description": "All three pair separations during a finite encounter, alongside the same members followed from release along straight paths.",
+      "path": "content/assets/images/codex-generated/smooth-periodic-trio-candidate.png",
+      "mediaType": "image/png",
+      "dimensions": {"width": 1300, "height": 572},
+      "fileSizeBytes": 90438,
+      "sha256": "50cd46e28fe63c0753d717b6bf7348364567b2c713f69834f0c7458dcfccbe3b",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-periodic-trio-figure.py --input .local-data/smooth-six-hour/periodic-cube-many/dilute/stratified-a2-N1025-s203.csv --output content/assets/images/codex-generated/smooth-periodic-trio-candidate.png",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [{"name": "Codex (OpenAI), working for the Architrino project", "role": "figure author and numerical analysis"}],
+      "license": {"rightsStatus": "project-owned", "label": "Project license", "rationale": "Created from project-owned research code and measurements.", "requiresAttribution": false},
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {"intendedUses": ["research record figure"], "usedBy": ["reference/priorities/master-equation-closure/lattice-research/analysis/smooth-periodic-cube-larger-assemblies-2026-11-23.md"]},
+      "selectionNotes": ["Measured in the Smooth short-range reception research variant, with randomly displaced lattice sites and random launch velocities. Shading covers the compact and isolated interval for IDs 135, 263 and 278."]
+    },
+    {
+      "id": "smooth-periodic-cube-random-velocities",
+      "title": "Random velocities in a neutral periodic cube",
+      "description": "Median signed polarity contrast for 128 members across 16 matched starts. Curves compare speed caps, pre-release coasting and straight-line motion.",
+      "path": "content/assets/images/codex-generated/smooth-periodic-cube-random-velocities.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1440,
+        "height": 547
+      },
+      "fileSizeBytes": 106884,
+      "sha256": "3331b43801bd11f576e9c113df6f851a40e7d37238dd1757fda61b3c48b9b90a",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-periodic-cube-velocity-figure.py .local-data/smooth-six-hour/periodic-cube-velocity/analysis OUTPUT; inputs are the matched initial files and rest, coast, threshold and kick trajectory observables.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Created from project-owned research code and measurements.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-periodic-cube-random-velocities-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured finite-time response in the Smooth short-range reception research variant. Each interacting curve covers times reached by all 16 starts."
+      ]
+    },
+    {
+      "id": "smooth-neutral-periodic-cube",
+      "title": "Neutral collections released in a periodic cube",
+      "description": "Measured separations for two- and four-member releases, face crossings for the two-member release, box-scale polarity contrast in held-out neutral collections, and measured growth of a small positional disturbance in a checkerboard.",
+      "path": "content/assets/images/codex-generated/smooth-neutral-periodic-cube.png",
+      "mediaType": "image/png",
+      "dimensions": {"width": 1230, "height": 1020},
+      "fileSizeBytes": 63936,
+      "sha256": "310cca72b8d05cef4fb810d17ad308a03b362dd381a213b4452fefc6636d9e68",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-periodic-cube-figure.py .local-data/smooth-six-hour/periodic-cube content/assets/images/codex-generated/smooth-neutral-periodic-cube.png, using the random and checkerboard trajectories and ensemble/heldout.csv from smooth-periodic-cube-modes.py.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [{"name": "Codex (OpenAI), working for the Architrino project", "role": "figure author and numerical analysis"}],
+      "license": {"rightsStatus": "project-owned", "label": "Project license", "rationale": "Generated from project-owned research data and code.", "requiresAttribution": false},
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {"intendedUses": ["research record figure"], "usedBy": ["reference/priorities/master-equation-closure/lattice-research/analysis/smooth-neutral-periodic-cube-2026-11-23.md"]},
+      "selectionNotes": ["Finite observations of Smooth short-range reception. Measured durations terminate at the selected horizon or a numerical subwake limit."]
+    },
+    {
+      "id": "smooth-oblique-two-passage-capture",
+      "title": "Oblique capture through two passages",
+      "description": "Independent Cartesian encounter geometry and 400 time units of the captured member in the coasting frame, at contact transverse velocity 1/32.",
+      "path": "content/assets/images/codex-generated/smooth-oblique-two-passage-capture.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1560,
+        "height": 792
+      },
+      "fileSizeBytes": 284805,
+      "sha256": "6d344529120c86b831b0e2c6e52499d0dc77a6a499f6b557b48a628f56372d6f",
+      "dateCreated": "2026-11-24",
+      "dateImported": "2026-11-24",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/collinear-research/smooth-oblique-two-passages.py --transverse 0.03125 --past 131072 --future 400 --tol 2e-12 --trace TRACE, then scripts/collinear-research/smooth-oblique-capture-figure.py TRACE OUTPUT.",
+        "accessedDate": "2026-11-24"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/collinear-research/analysis/oblique-two-passage-capture-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Direct Cartesian trajectories for two zero-age passages, with an independent all-time capture and incoming-angle enclosure."
+      ]
+    },
+    {
+      "id": "smooth-separated-spatial-capture",
+      "title": "Three separated paths form a winding pair",
+      "description": "Cartesian projections in the middle member’s frame show the incoming skew path and the rotating, bounded rear pair after the leading two members turn apart.",
+      "path": "content/assets/images/codex-generated/smooth-separated-spatial-capture.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1470,
+        "height": 780
+      },
+      "fileSizeBytes": 212938,
+      "sha256": "13fcbef9207d152c95e70bf385f59cd5139f8678cd2924a156c459bcdcd5eaa9",
+      "dateCreated": "2026-11-24",
+      "dateImported": "2026-11-24",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/collinear-research/smooth-reflection-skew-capture.cpp --trace .03125 384 followed by scripts/collinear-research/smooth-reflection-capture-figure.py --data TRACE --out OUTPUT.",
+        "accessedDate": "2026-11-24"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/collinear-research/analysis/separated-reflection-capture-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured Cartesian trajectories under smooth-short-range/v1 for the rational three-member reflection with axial angular momentum 9/8."
+      ]
+    },
+    {
+      "id": "smooth-three-to-two-linear-breather",
+      "title": "Three incoming paths form a translating linear breather",
+      "description": "Collinear trajectories through two overtaking events in the final leader’s frame, with three subsequent cycles of pair separation and the certified turning gaps.",
+      "path": "content/assets/images/codex-generated/smooth-three-to-two-linear-breather.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1650,
+        "height": 800
+      },
+      "fileSizeBytes": 226575,
+      "sha256": "4fd68bc0891bf651a1394d6342914c2b7f7ba9658ac6d9d2712dec715f24b3f8",
+      "dateCreated": "2026-11-24",
+      "dateImported": "2026-11-24",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/collinear-research/smooth-collinear-triad-paths.py --figure OUTPUT, independent Euclidean clock inversion and DOP853 path integration.",
+        "accessedDate": "2026-11-24"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/collinear-research/analysis/ordinary-two-passage-linear-breather-formation-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured trajectories under smooth-short-range/v1 with an independent interval proof of the two simple passages, all-time capture, turning gaps and period."
+      ]
+    },
+    {
+      "id": "smooth-lattice-local-gap-after-kick",
+      "title": "A local disturbance changes how the lattice breathes",
+      "description": "The full gap range of all original opposite partners and the projected path of the disturbed pair after an oblique, genuinely single-member preparation in an infinite spacing-two checkerboard.",
+      "path": "content/assets/images/codex-generated/smooth-lattice-local-gap-after-kick.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1220,
+        "height": 674
+      },
+      "fileSizeBytes": 111904,
+      "sha256": "098df7e29b1c4db61a29d5fcab1cc5d392ae936345bf5b03ab48cbd3393d5ebe",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-lattice-figures.mjs with local-joint-single-prep-h.03125-t84-e.002.csv and its pair trace in .local-data/smooth-six-hour/lattice, rendered by headless Chrome.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-local-breathing-disturbance-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured nonlinear history under smooth-short-range/v1 through time 84. A one-site preparation lasts 1/32 with velocity change 0.002. Equal-axis projection in the second panel preserves the physical shape of the relative path."
+      ]
+    },
+    {
+      "id": "smooth-lattice-single-site-breathing-response",
+      "title": "Single-site response in a breathing cubic lattice",
+      "description": "Projected three-dimensional first variation after an oblique one-site kick and its growing spatial norm at times 76 and 88.",
+      "path": "content/assets/images/codex-generated/smooth-lattice-single-site-breathing-response.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1195,
+        "height": 635
+      },
+      "fileSizeBytes": 85091,
+      "sha256": "a9e611b44ae1dc28f997a7ddf445940c561a170c8c89443e22a185b0e259f3cf",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-lattice-figures.mjs, using local-impulse-oblique-h.03125-t76.csv.sites.csv and local-impulse-oblique-h.03125-t88.csv{,.sites.csv} under .local-data/smooth-six-hour/lattice, rendered by headless Chrome.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-local-breathing-disturbance-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured full three-dimensional first variation along a prepared breathing history of smooth-short-range/v1; the figure applies through t=88."
+      ]
+    },
+    {
+      "id": "smooth-lattice-collective-breathing",
+      "title": "Collective breathing in a released cubic lattice",
+      "description": "Signed separation of synchronized opposite pairs at two spacings and finite-time gain of axial modes that disturb the synchronized breathing.",
+      "path": "content/assets/images/codex-generated/smooth-lattice-collective-breathing.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1210,
+        "height": 626
+      },
+      "fileSizeBytes": 103077,
+      "sha256": "c8624f750a3cca2b75b6ce33d2e53b21d3ee4ee452ac29e7645c172d0b2bd3c3",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-lattice-figures.mjs using bulk-late-a1-t82-h.015625.csv, bulk-late-a2-t160-h.015625.csv and sideband-var-h.03125-t104.csv under .local-data/smooth-six-hour/lattice, rendered by headless Chrome.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-collective-breathing-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured smooth-short-range/v1 release under synchronized histories. The three gain curves are variational predictions along a time-dependent release, checked at representative wavelengths against direct nonlinear supercells."
+      ]
+    },
+    {
+      "id": "smooth-free-pair-seven-turns-four-breaths",
+      "title": "Seven turns in four breaths",
+      "description": "The closed relative path of a freely translating opposite pair, with its changing separation and axial lag over seven turns and four breathing cycles.",
+      "path": "content/assets/images/codex-generated/smooth-free-pair-seven-turns-four-breaths.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1575,
+        "height": 813
+      },
+      "fileSizeBytes": 293392,
+      "sha256": "05834bb61d12704f0ec046c25dd66ee65ba663236f7bb2dc6a6f8868fdbb892a",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/collinear-research/smooth-skew-winding-figure.py integrates the prepared initial state D=105/32 and rho=3/4 with the central parameter estimates enclosed by scripts/collinear-research/smooth-skew-winding-enclosure.py.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/binary-research/analysis/smooth-skew-pair-launch-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "The curve is a numerical rendering of an interval-certified periodic free solution of smooth-short-range/v1. The reference frame translates with its straight leader."
+      ]
+    },
+    {
+      "id": "smooth-lattice-local-pulse",
+      "title": "A local pulse in a 27-member checkerboard",
+      "description": "Free member paths, preparation-dependent changes from a matched stationary release, and arrival on three receiving shells.",
+      "path": "content/assets/images/codex-generated/smooth-lattice-local-pulse.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1175,
+        "height": 714
+      },
+      "fileSizeBytes": 138517,
+      "sha256": "06860ec517f534e1c1b0f271a866d9e470c940aae3a7acbab4c66829f11af4aa",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-lattice-figures.mjs with free-n3-a1-{rest,compact,affine,uniform}-h.03125.csv under .local-data/smooth-six-hour/lattice, rendered by headless Chrome.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-short-range-lattices-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured finite Cartesian solutions of smooth-short-range/v1 through time 6, on the strictly subwake history."
+      ]
+    },
+    {
+      "id": "smooth-lattice-staggered-and-finite-blocks",
+      "title": "Infinite lattice growth and finite block contraction",
+      "description": "Staggered linear growth rates at equal number density and signed side trajectories for finite square and cube releases.",
+      "path": "content/assets/images/codex-generated/smooth-lattice-staggered-and-finite-blocks.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1140,
+        "height": 535
+      },
+      "fileSizeBytes": 67615,
+      "sha256": "a85b41ba2033911d6822a97ebae8e432c8bbcad4a3be70bf97188c6ca855dded",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-lattice-figures.mjs with spectrum-g160.json, body-equal-density-q160.json, square-a.1-h.0078125.csv and cube-a.1-h.0078125.csv under .local-data/smooth-six-hour/lattice, rendered by headless Chrome.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-short-range-lattices-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Measured eigenvalues and trajectories of smooth-short-range/v1; separate derivations establish positive bulk exponents and the small-block symmetric asymptotics."
+      ]
+    },
+    {
+      "id": "smooth-lattice-27-member-dispersion",
+      "title": "Dispersion of a locally disturbed finite lattice",
+      "description": "Spatial member paths and extremal pair separations of a compactly primed 27-member block at spacing one-half.",
+      "path": "content/assets/images/codex-generated/smooth-lattice-27-member-dispersion.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1140,
+        "height": 641
+      },
+      "fileSizeBytes": 91260,
+      "sha256": "d0f8d560b72454d048aeb51fd6832ee8618abe44c239798aac180f328961c609",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-lattice-figures.mjs with scatter-n3-a.5-compact-h.00390625.csv and scattering-exact-h.00390625.json under .local-data/smooth-six-hour/lattice, rendered by headless Chrome.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-short-range-lattices-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "The original smooth-short-range/v1 release is numerical. The all-time dispersion theorem starts from the separately specified dyadic time-64 reconstruction."
+      ]
+    },
+    {
       "id": "solvay-conference-1927-restored",
       "title": "Solvay Conference, 1927",
       "description": "Restored group photograph of participants at the 1927 Solvay Conference on quantum mechanics in Brussels, Belgium.",
@@ -25244,6 +25850,925 @@
         "First file in the claude-generated folder created by operator decision on 2026-10-07.",
         "Working research figure for an authorized, unadopted equation variant. The coincidence it illustrates is inferred and not proved; the record it belongs to has had no human review.",
         "Do not reference from reader-facing markdown, scenes, or generated outputs until the underlying result is reviewed and the figure is approved."
+      ]
+    },
+    {
+      "id": "smooth-reception-translating-axial-breather",
+      "title": "A separated axial breather",
+      "description": "The smooth spatial response with sharp arrivals has an exact translating axial periodic family. The first panel shows its derived two-hit gap acceleration. Direct numerical evolution supplies the gap history in the second panel. The final panel shows sampled, independently step-refined transverse Floquet growth.",
+      "path": "content/assets/images/codex-generated/smooth-reception-translating-axial-breather.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2400,
+        "height": 1440
+      },
+      "fileSizeBytes": 130876,
+      "sha256": "8bf7e5a9cb02eeec6cd2859cc5009dbdd8644b7e8b3734df065cbecd65b3be6e",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/collinear-research/smooth-reception-translating-figure.py reads example-wave.csv and transverse-grid-n1024.csv / transverse-grid-n4096.csv from .local-data/smooth-reception-flight-2026-11-23/axial/.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/collinear-research/analysis/smooth-reception-flight-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Working research result for the proposed sharp-root smooth spatial response.",
+        "Transverse instability markers impose the stated minimum trace excess and numerical refinement criteria."
+      ]
+    },
+    {
+      "id": "smooth-reception-two-wakes-and-free-capture",
+      "title": "Two arrivals bind a separated pair",
+      "description": "Two spatial wakefronts reach a trailer from opposite directions. A second diagram shows a stable circular relative orbit on a translating sphere. The lower panel follows measured free evolution of an initially subwake pair under the smooth short-range sharp-root equation.",
+      "path": "content/assets/images/codex-generated/smooth-reception-two-wakes-and-free-capture.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2360,
+        "height": 1520
+      },
+      "fileSizeBytes": 120666,
+      "sha256": "6daf6d53079179379ae4fea3ac44f409a2055a57578df0b704e9f92183737c6f",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_superwake_flight_20261123/flight_figure.py uses a closed-form circle, an affine wake construction, and .local-data/smooth-reception-flight-2026-11-23/axial/form6-.000244140625-trace.csv.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-flight-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Research comparison using the universal smooth short-range sharp-root response. The lower panel shows numerical formation under this selected variation."
+      ]
+    },
+    {
+      "id": "smooth-reception-fixed-torus-triple",
+      "title": "Three free members can settle onto a fixed torus",
+      "description": "An exact Villarceau section and measured Cartesian releases of three opposite-signed architrinos. Nearby planar antipodal histories converge to a stationary triple on the fixed torus under the selected smooth sharp-root equation.",
+      "path": "content/assets/images/codex-generated/smooth-reception-fixed-torus-triple.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2400,
+        "height": 1180
+      },
+      "fileSizeBytes": 142510,
+      "sha256": "0f00e55524ffafda1187ff4091c1d27a6817f4a53d17dfb8249127db20f934f5",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_surface_flight_20261123/mirror_torus_figure.py draws the exact plane section and measures three .local-data/smooth-reception-flight-2026-11-23/surfaces/mirror-torus-*.npz releases produced by mirror_torus.py.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-surface-flight-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Universal smooth short-range sharp-root comparison. The restricted attraction has an analytical proof. The plotted distances are finite measurements. The full equilibrium has unstable directions."
+      ]
+    },
+    {
+      "id": "smooth-third-member-capture",
+      "title": "Capture of a scattering pair by a passing third member",
+      "description": "Energy of the pair through a flyby and separation through five wide radial excursions after capture under Smooth short-range reception.",
+      "path": "content/assets/images/codex-generated/smooth-third-member-capture.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2304,
+        "height": 1128
+      },
+      "fileSizeBytes": 91689,
+      "sha256": "759b4a4d3d29dc5c66675a98f73ed92ed1c5e9c56c427d9b27d9117a60ead82e",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth-third-member-figure.py on the 250000-time-unit direct trace from scripts/braid-program/smooth-third-member-path.py.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/binary-research/analysis/smooth-third-member-capture-2026-11-23.md",
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-six-hour-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "The plot shows numerical trajectories. The independently enclosed complete scattering history and both transverse fold continuations are described in the accompanying record."
+      ]
+    },
+    {
+      "id": "smooth-three-pairs-sphere-release",
+      "title": "Three winding pairs from a free spherical release",
+      "description": "Six tangent velocities launch from one sphere. Calculated trajectories show transverse winding and pair separation. Interval inequalities establish permanent binding for this selected preparation.",
+      "path": "content/assets/images/codex-generated/smooth-three-pairs-sphere-release.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2400,
+        "height": 1192
+      },
+      "fileSizeBytes": 116257,
+      "sha256": "4b76d8458af80852ea383295a7c05265b7f803a8210eccff83431c4219f39483",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth-spherical-pair-figure.py, using the exact smooth-random-sphere-three-pairs.json preparation and the calculated 512-unit paths from smooth-cloud-pair-paths.py.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-random-cloud-pairs-2026-11-23.md",
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-six-hour-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Selected six-body release on the sphere under the official research variant. No frequency claim follows from this plot."
+      ]
+    },
+    {
+      "id": "smooth-moving-bilayer-confinement",
+      "title": "Confinement in a freely translating square bilayer",
+      "description": "Prepared nine-source moving lattice under Smooth short-range reception with independent three-dimensional trajectory integration and finite-horizon EOM point samples. All-time rear-layer confinement is established separately by a potential bound.",
+      "path": "content/assets/images/codex-generated/smooth-moving-bilayer-confinement.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2240,
+        "height": 1080
+      },
+      "fileSizeBytes": 100114,
+      "sha256": "73e941da59cd1b95d5eb91541b73a1de8c01418d8252483a3e4a057a97120e83",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-moving-bilayer-figure.py uses the .06 radius, step 1/32 trajectory from scripts/lattice-research/smooth-moving-bilayer.py.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-moving-bilayer-2026-11-23.md",
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-six-hour-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Nine leading lattice sites contribute to a single free receiver. The point trajectories illustrate a finite time interval. Confinement follows from the separately checked potential barrier."
+      ]
+    },
+    {
+      "id": "smooth-reception-villarceau-winding",
+      "title": "Two free architrinos winding around a fixed torus",
+      "description": "A Villarceau circle on a standard ring torus, together with the measured number of free revolutions before a one-percent tube departure at different major radii.",
+      "path": "content/assets/images/codex-generated/smooth-reception-villarceau-winding.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2200,
+        "height": 1080
+      },
+      "fileSizeBytes": 112933,
+      "sha256": "1acd482cbac466722f1035ddfaa98b154535d7cbd885afb5b2bfa65a6ea5dc90",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_surface_flight_20261123/villarceau_figure.py uses the two Villarceau winding JSONL scans produced by villarceau_pair.py.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-flight-2026-11-23.md",
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-villarceau-windings-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Selected universal smooth short-range sharp-reception variation. The torus is specified before release. Each numerical point is a first band exit. The inverse-radius asymptotic is derived for an antipodal circular preparation."
+      ]
+    },
+    {
+      "id": "smooth-reception-standing-four",
+      "title": "Four architrinos breathing about a fixed midpoint",
+      "description": "Four labeled positions on the laboratory line and magnified trajectories on both sides of the stationary midpoint.",
+      "path": "content/assets/images/codex-generated/smooth-reception-standing-four.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2160,
+        "height": 1200
+      },
+      "fileSizeBytes": 85102,
+      "sha256": "ac02aa0da554702bcb6540ae013ac61b0f70a728ff71075fcc75e0c36269075d",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_superwake_flight_20261123/crossing_quartet_figure.py reads the packed crossing_quartet_waveform.json in the same directory.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-flight-2026-11-23.md",
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-standing-crossing-quartet-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Selected universal smooth short-range sharp-reception variation. The curves depict the certified waveform center for the standing four-member solution. The nominal orbit has growing perturbations."
+      ]
+    },
+    {
+      "id": "smooth-reception-standing-five",
+      "title": "Five architrinos breathing about a fixed midpoint",
+      "description": "The measured periodic five-member waveform, with all five ordered positions over two periods and polarity-labeled snapshots at five phases. Both center and line stay fixed in the computer-assisted periodic solution.",
+      "path": "content/assets/images/codex-generated/smooth-reception-standing-five.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2400,
+        "height": 1300
+      },
+      "fileSizeBytes": 100614,
+      "sha256": "b66a32584120b01642c4df32f9092c545c32c5d23daff49640a4c8be50b7d623",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_superwake_flight_20261123/standing_figure.py reads scripts/braid-program/smooth_surface_flight_20261123/standing_five_waveform.json.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-flight-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Numerical standing-breather waveform under the selected smooth short-range sharp-arrival variation. The figure plots the represented waveform."
+      ]
+    },
+    {
+      "id": "smooth-reception-skew-capture",
+      "title": "Three-dimensional free capture of a skew pair",
+      "description": "The measured Euclidean gap and relative transverse-plane winding of a freely launched pair, with three independently enclosed radius extrema.",
+      "path": "content/assets/images/codex-generated/smooth-reception-skew-capture.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2560,
+        "height": 1344
+      },
+      "fileSizeBytes": 126461,
+      "sha256": "3a8f11f50185b97c726cf26c834d13c5669c8543bff2cdcca3d8815f042f6183",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "reference/priorities/master-equation-closure/collinear-research/evidence/smooth-reception-skew-figure.py uses spatial/dyadic-h8192-t320.csv and the three interval extremum receipts under history/ in the 2026-11-23 smooth-reception flight evidence.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/collinear-research/analysis/smooth-spatial-circulation-tail-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "The spatial short-range sharp-root equation uses the same acceleration for all self and partner hits. Numerical traces illustrate the dyadic launch. Separate interval arithmetic proves finite turning points, all-time bounded winding and a persistent varying gap on a neighborhood of releases."
+      ]
+    },
+    {
+      "id": "smooth-reception-four-rest-winding",
+      "title": "Two breathing pairs inherit the handedness of four stationary sites",
+      "description": "The emergence of equal-sense angular projections about opposite flight axes, with measured winding through time 256 and an interval enclosure of the leading angular coefficient.",
+      "path": "content/assets/images/codex-generated/smooth-reception-four-rest-winding.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2600,
+        "height": 1490
+      },
+      "fileSizeBytes": 161071,
+      "sha256": "98cf53a343dc05bbe26bf85bacc436d85731eacc707dbd110c574fd14e4d62e1",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/collinear-research/smooth-reception-quartet-winding-figure.py uses axial/quartet-spatial-4096-a.csv, axial/quartet-winding-2048-a.csv and axial/quartet-angular-tail-audited.json in the smooth reception flight evidence directory.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/collinear-research/analysis/stationary-four-angular-response-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "The smooth short-range sharp-reception variant uses the same acceleration on all strictly past self and partner hits. Curves are numerical. A separate interval variational calculation and tail theorem give the signed limiting coefficient on a cone of sufficiently small stationary spatial displacements."
+      ]
+    },
+    {
+      "id": "smooth-reception-four-rest-breathers",
+      "title": "Four stationary architrinos form two traveling breathers",
+      "description": "Four free positions during pair formation and the measured gap of either outgoing pair through time 128.",
+      "path": "content/assets/images/codex-generated/smooth-reception-four-rest-breathers.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2400,
+        "height": 1300
+      },
+      "fileSizeBytes": 96674,
+      "sha256": "15c1b34422b4a65573dea86dd881952651074f9c17e837785d4275e1724033d8",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_superwake_flight_20261123/four_rest_figure.py reads four-rest/clock-4096.csv from the smooth reception flight evidence directory.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-flight-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Numerical trajectories under the smooth short-range sharp-arrival variation. An independent interval proof establishes the permanent pairing for this stationary preparation."
+      ]
+    },
+    {
+      "id": "smooth-reception-32-member-torus-release",
+      "title": "Thirty-two free members near a fixed ring torus",
+      "description": "Fixed torus at full scale, measured paths of one opposite-polarity pair during an unconstrained release, and maximum surface distance over time at two perturbation amplitudes.",
+      "path": "content/assets/images/codex-generated/smooth-reception-32-member-torus-release.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2272,
+        "height": 1304
+      },
+      "fileSizeBytes": 138304,
+      "sha256": "07c92c5d4d0df0e0433959ecf27e91bf43f90f6cd8877ce158f83af8b0d7022e",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_surface_flight_20261123/population_torus_figure.py draws the measured population-trajectory-17-2-1e-05-123.npz, pop-release-1-17-2-*-123.npz, and meridian-population-high.jsonl under .local-data/smooth-reception-flight-2026-11-23/surfaces/.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-surface-flight-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Selected smooth short-range sharp-root comparison. The full Cartesian histories leave the one-percent tube band. The displayed turn counts and positions are measured on free numerical integrations."
+      ]
+    },
+    {
+      "id": "smooth-six-member-free-sphere-windings",
+      "title": "Six freely moving members near a fixed sphere",
+      "description": "Six launch sites and their first half turn, actual turn-by-turn radial ranges, and measured first-exit counts at three heights.",
+      "path": "content/assets/images/codex-generated/smooth-six-member-free-sphere-windings.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2190,
+        "height": 938
+      },
+      "fileSizeBytes": 94680,
+      "sha256": "042e389ec30d556c4f35e3c0189a5f48f947aaeaf2e91f5710483c97655af797",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_sphere_six_hour_20261123/figures.py latitude reads latitude-windings/R1e-05_z0.1_eps0_s0_n512_m0.npz and the radius-refinement JSON records under .local-data/smooth-six-hour/spheres/.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-six-latitude-sphere-windings-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "Free Cartesian point trajectories under smooth-short-range/v1. Finite one-percent residence and measured first exit are shown; the analytical winding bound is given in the research record."
+      ]
+    },
+    {
+      "id": "smooth-three-free-pairs-from-one-sphere",
+      "title": "Three separated breathing pairs released from one fixed sphere",
+      "description": "Matched constrained and free equatorial projections, three free gap histories and departure from the original sphere.",
+      "path": "content/assets/images/codex-generated/smooth-three-free-pairs-from-one-sphere.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2190,
+        "height": 938
+      },
+      "fileSizeBytes": 81561,
+      "sha256": "8922bd1debef586a426c21ce57a803f726c20ca0cd0d91ce105686254ec0a71e",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_sphere_six_hour_20261123/figures.py staged reads staged-sphere-transport/staged_R160_j0.012_s6719_m{0,1}_T85_h0.05_a0.5_tail1.npz under .local-data/smooth-six-hour/spheres/.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-three-pairs-from-one-sphere-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "EOM ordinary point trajectories for the smooth-short-range/v1 free composition and its artificial sphere composition. The displayed finite runs have distinct old sites and perturbed launch velocities."
+      ]
+    },
+    {
+      "id": "smooth-four-variable-rate-villarceau-windings",
+      "title": "Four free members with phase-dependent rates on two Villarceau circles",
+      "description": "Two actual free path segments and their original torus, maximum tube error and refined exit times for tuned and equal launch rates.",
+      "path": "content/assets/images/codex-generated/smooth-four-variable-rate-villarceau-windings.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 2190,
+        "height": 938
+      },
+      "fileSizeBytes": 99912,
+      "sha256": "56b6887c2cc8fcf9fa9c5ef95425dd2324533bff1c917fb452218d8e13d945da",
+      "dateCreated": "2026-11-23",
+      "dateImported": "2026-11-23",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth_sphere_six_hour_20261123/figures.py villarceau reads villarceau-optimized/R1e-05_b0.5_ph0_mu-0.214677_delta0.01_n512.npz and the size-refinement JSON records under .local-data/smooth-six-hour/spheres/.",
+        "accessedDate": "2026-11-23"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/braid-program/analysis/smooth-four-variable-villarceau-windings-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "The smooth-short-range/v1 trajectories were evolved without a surface projection. The plotted one-percent tube departure is finite and depends on preparation and torus size."
+      ]
+    },
+    {
+      "id": "smooth-helical-lattice",
+      "title": "An unconstrained helical lattice on a fixed cylinder",
+      "description": "Eleven members at one instant and the two transverse coordinates over a turn in the radius-0.8 free helical lattice.",
+      "path": "content/assets/images/codex-generated/smooth-helical-lattice.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1638,
+        "height": 741
+      },
+      "fileSizeBytes": 229398,
+      "sha256": "0a74d599553bed68525c13ef253f1df16c3c2204c683a9ae769546214752b251",
+      "dateCreated": "2026-11-24",
+      "dateImported": "2026-11-24",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/lattice-research/smooth-helical-train-figure.py, using the radius 0.8 nonlinear infinite-array existence box.",
+        "accessedDate": "2026-11-24"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/lattice-research/analysis/smooth-helical-lattice-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Free trajectories of an infinite alternating train with validated acceleration balance. Transverse dimensions in the projected snapshot are enlarged for visibility."
+      ]
+    },
+    {
+      "id": "smooth-pair-winding-probability",
+      "title": "Permanently winding pair releases by separation",
+      "description": "The solid-angle acceptance fraction for two isotropic velocity ensembles and direct counts from 67,108,864 draws per separation.",
+      "path": "content/assets/images/codex-generated/smooth-pair-winding-probability.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1586,
+        "height": 780
+      },
+      "fileSizeBytes": 204602,
+      "sha256": "69021ef25dc06be4b84e3132f8fdd7f21e1d73421e9cc2732e4040432d4b0ced",
+      "dateCreated": "2026-11-24",
+      "dateImported": "2026-11-24",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth-isotropic-fast-pair-figure.py using the analytical angle integral and two independent direction surveys.",
+        "accessedDate": "2026-11-24"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/binary-research/analysis/smooth-isotropic-fast-pair-2026-11-24.md"
+        ]
+      },
+      "selectionNotes": [
+        "Probability of binding on release in the negative-energy one-way sector. Total eventual capture from other sectors is not counted."
+      ]
+    },
+    {
+      "id": "smooth-wide-pair-return",
+      "title": "A pair released 26.92 degrees apart keeps returning",
+      "description": "The free relative trajectory of a sampled opposite-polarity pair shown from the side and end of the flight axis, with its physical separation over time.",
+      "path": "content/assets/images/codex-generated/smooth-wide-pair-return.png",
+      "mediaType": "image/png",
+      "dimensions": {
+        "width": 1536,
+        "height": 990
+      },
+      "fileSizeBytes": 362718,
+      "sha256": "3282a92299274f5458ef9e64d92d844108ed9826a365a46f91c52071426abb08",
+      "dateCreated": "2026-11-24",
+      "dateImported": "2026-11-24",
+      "status": "needs-review",
+      "category": "research-figure",
+      "source": {
+        "name": "Architrino project",
+        "pageUrl": null,
+        "fileUrl": null,
+        "generator": "scripts/braid-program/smooth-wide-pair-figure.py from the Cartesian trajectory of the angularly selected release in scripts/braid-program/smooth-isotropic-drift.py.",
+        "accessedDate": "2026-11-24"
+      },
+      "creators": [
+        {
+          "name": "Codex (OpenAI), working for the Architrino project",
+          "role": "figure author and numerical analysis"
+        }
+      ],
+      "license": {
+        "rightsStatus": "project-owned",
+        "label": "Project license",
+        "rationale": "Generated within the project from project-owned research data and code.",
+        "requiresAttribution": false
+      },
+      "creditLine": "Created for the Architrino project by Codex, 2026.",
+      "usage": {
+        "intendedUses": [
+          "research record figure"
+        ],
+        "usedBy": [
+          "reference/priorities/master-equation-closure/binary-research/analysis/smooth-isotropic-fast-pair-2026-11-24.md",
+          "reference/priorities/master-equation-closure/analysis/smooth-reception-six-hour-2026-11-23.md"
+        ]
+      },
+      "selectionNotes": [
+        "The plotted time interval is 0 to 32,768. Permanent winding follows independently from the strict energy and causal-geometry bounds in the linked study."
       ]
     }
   ]

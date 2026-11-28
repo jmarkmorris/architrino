@@ -179,6 +179,9 @@ class CubicHistorySegment {
   [[nodiscard]] double nominal_speed_upper_bound() const noexcept {
     return nominal_speed_upper_bound_;
   }
+  // Exact equality of two contiguous affine nominal polynomials across a
+  // piece boundary. Storage error radii do not establish this equality.
+  [[nodiscard]] bool continues_same_nominal_affine(const CubicHistorySegment& next) const;
   [[nodiscard]] const std::string& position_error_token() const noexcept {
     return position_error_token_;
   }
@@ -208,6 +211,11 @@ class CubicHistorySegment {
       const Interval& time) const;
   [[nodiscard]] std::array<double, 3> nominal_position(double time) const;
   [[nodiscard]] std::array<double, 3> nominal_velocity(double time) const;
+  [[nodiscard]] std::array<double, 3> nominal_acceleration(double time) const;
+  // Local polynomial evaluation for callers that already located the segment.
+  [[nodiscard]] std::array<double, 3> position_at_local_time(double local) const;
+  [[nodiscard]] std::array<double, 3> velocity_at_local_time(double local) const;
+  [[nodiscard]] std::array<double, 3> acceleration_at_local_time(double local) const;
   [[nodiscard]] IntervalVector correlated_displacement_interval(
       const Interval& reception,
       const Interval& emission) const;
@@ -326,6 +334,9 @@ class HistorySegmentSequence {
   [[nodiscard]] PinnedSegment pin(std::size_t index) const;
   [[nodiscard]] CubicHistorySegment front() const;
   [[nodiscard]] CubicHistorySegment back() const;
+  // Round the exact terminal polynomial value once, after evaluating its
+  // decimal coefficients and time. Shares the append validator's cache.
+  [[nodiscard]] std::array<double, 3> nominal_terminal_value(bool velocity) const;
   // Validate a prospective append against the immutable terminal segment.
   // The exact terminal endpoint is cached lazily by the sequence owner so
   // repeated predictor/corrector branches do not reconstruct the same state.
@@ -385,6 +396,7 @@ class RetainedHistory {
   }
   [[nodiscard]] bool covers(const Interval& time) const noexcept;
   [[nodiscard]] std::size_t segment_index_at(double time) const;
+  [[nodiscard]] std::size_t segment_index_at_offset(double origin, double offset) const;
   [[nodiscard]] IntervalVector position_hull(const Interval& time) const;
   [[nodiscard]] IntervalVector correlated_position_hull(
       const Interval& time) const;
@@ -397,6 +409,7 @@ class RetainedHistory {
   [[nodiscard]] HistoryEndpointState endpoint_state_hull() const;
   [[nodiscard]] std::array<double, 3> nominal_position(double time) const;
   [[nodiscard]] std::array<double, 3> nominal_velocity(double time) const;
+  [[nodiscard]] std::array<double, 3> nominal_acceleration(double time) const;
   [[nodiscard]] std::optional<IntervalVector>
   same_segment_correlated_displacement(
       const Interval& reception,

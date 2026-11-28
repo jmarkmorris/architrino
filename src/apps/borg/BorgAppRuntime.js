@@ -1,4 +1,5 @@
 import {createBorgEquationRunner} from './BorgEquationRunner.js';
+import {unconstrainedResearchEquation} from '../shared/UnconstrainedEquationSelection.js';
 import * as THREE from "../../../vendor/three/three.module.js";
 import {
   TRANSPORT_CONTROL_ICON,
@@ -3607,10 +3608,12 @@ export function mountBorgApp(options = {}) {
       minimumPairSeparation: placement.minimumPairSeparation,
     });
     if (activeEomRunnerOptions) {
+      const compositionId = documentLike.getElementById('borg-equation-variant').value;
       const causalHistoryDepth = calculateBorgInertialHistoryDepth(endpointRows, {
         fieldSpeed: activeEomRunnerOptions.fieldSpeed ?? manifest.simulationEnvelope?.fieldSpeed ?? 1,
         sampleInterval: activeEomRunnerOptions.sampleInterval ?? manifest.simulationEnvelope?.sampleInterval ?? 0.01,
         maximumSeparation: 2 * placement.seedingRadius,
+        causalWidth: unconstrainedResearchEquation(compositionId)?.causalWidth ?? 0,
       });
       const seedHistoryDepth = causalHistoryDepth;
       const eomConfig = createBorgEomShadowRunConfig(manifest, {

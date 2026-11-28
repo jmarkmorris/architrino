@@ -1,4 +1,5 @@
 #include "architrino/eom/DisplayEvaluation.hpp"
+#include <boost/math/tools/cubic_roots.hpp>
 
 #include <algorithm>
 #include <array>
@@ -13,6 +14,7 @@
 #include <limits>
 #include <mutex>
 #include <numbers>
+#include <numeric>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -106,29 +108,86 @@ struct RootSample {
   double source_normal = 0.0;
   Vector source_position{};
   Vector source_velocity{};
+  Vector source_acceleration{};
   Vector displacement{};
   double separation = 0.0;
 };
 
+struct ReceptionPoint {
+  const Vector& position;
+  std::optional<double> chord_segment_start;
+};
+
+ReceptionPoint reception_point(const DisplayEvaluationRequest& request,
+                               const DisplayEvaluationPath& receiver, const DisplayEvaluationPath& source,
+                               const Vector& position, const Vector& source_position) {
+  // At an exact partner crossing the smooth law also excludes the zero-age
+  // endpoint. Its positive-age displacement is the source's own chord.
+  if (receiver.path_id != source.path_id &&
+      !(request.research_equation == DisplayResearchEquation::smooth_short_range && position == source_position))
+    return {position, std::nullopt};
+  const auto index = source.history->segment_index_at(request.reception_time);
+  return {position, source.history->segments().pin(index)->t_start()};
+}
+
+struct EmissionPoint {
+  HistorySegmentSequence::PinnedSegment segment;
+  double local;
+};
+
+EmissionPoint locate_emission(const RetainedHistory& history, double reception, double offset) {
+  auto segment = history.segments().pin(history.segment_index_at_offset(reception, offset));
+  const double local = offset - (segment->t_start() - reception);
+  return {std::move(segment), local};
+}
+
+Vector emission_position(const RetainedHistory& history, double reception, double offset) {
+  const auto point = locate_emission(history, reception, offset);
+  return point.segment->position_at_local_time(point.local);
+}
+
 RootSample sample_root(
     const DisplayEvaluationRequest& request,
     const RetainedHistory& source_history,
-    const Vector& receiver_position,
-    double emission) {
+    const ReceptionPoint& receiver_position,
+    double emission_offset) {
   RootSample sample;
-  sample.source_position = evaluate_history(source_history, emission, false);
-  sample.source_velocity = evaluate_history(source_history, emission, true);
-  sample.displacement = subtract(receiver_position, sample.source_position);
-  sample.separation = norm(sample.displacement);
+  const auto point = locate_emission(source_history, request.reception_time, emission_offset);
+  sample.source_position = point.segment->position_at_local_time(point.local);
+  sample.source_velocity = point.segment->velocity_at_local_time(point.local);
+  sample.source_acceleration = point.segment->acceleration_at_local_time(point.local);
+  Vector direction{};
+  if (receiver_position.chord_segment_start == point.segment->t_start()) {
+    // Difference the cubic analytically so translating a short self chord
+    // far from the origin cannot erase it by subtracting rounded positions.
+    const double u = request.reception_time - point.segment->t_start();
+    const auto velocity = point.segment->velocity_at_local_time(u);
+    const auto acceleration = point.segment->acceleration_at_local_time(u);
+    Vector mean_velocity{};
+    for (std::size_t i = 0; i < 3; ++i) {
+      const double cubic = point.segment->coefficient_values()[i][3];
+      mean_velocity[i] = velocity[i] + emission_offset *
+          (0.5 * acceleration[i] + emission_offset * cubic);
+    }
+    const double age = -emission_offset;
+    const double mean_speed = norm(mean_velocity);
+    sample.displacement = scale(age, mean_velocity);
+    sample.separation = age * mean_speed;
+    sample.residual = age * (mean_speed - request.field_speed);
+    if (mean_speed > 0.0) {
+      for (std::size_t i = 0; i < 3; ++i) direction[i] = mean_velocity[i] / mean_speed;
+    }
+  } else {
+    sample.displacement = subtract(receiver_position.position, sample.source_position);
+    sample.separation = norm(sample.displacement);
+    sample.residual = sample.separation + request.field_speed * emission_offset;
+    if (sample.separation > 0.0) {
+      direction = scale(1.0 / sample.separation, sample.displacement);
+    }
+  }
   if (!std::isfinite(sample.separation)) {
     throw std::runtime_error("display_nonfinite_state");
   }
-  Vector direction{};
-  if (sample.separation > 0.0) {
-    direction = scale(1.0 / sample.separation, sample.displacement);
-  }
-  sample.residual = sample.separation -
-      request.field_speed * (request.reception_time - emission);
   sample.source_normal = request.field_speed -
       dot(direction, sample.source_velocity);
   if (!std::isfinite(sample.residual) ||
@@ -141,7 +200,7 @@ RootSample sample_root(
 std::optional<double> solve_bracket(
     const DisplayEvaluationRequest& request,
     const RetainedHistory& source_history,
-    const Vector& receiver_position,
+    const ReceptionPoint& receiver_position,
     double lower,
     double upper,
     double lower_residual,
@@ -151,38 +210,28 @@ std::optional<double> solve_bracket(
   if ((lower_residual < 0.0) == (upper_residual < 0.0)) {
     return std::nullopt;
   }
-  if (lower_residual > 0.0) {
-    std::swap(lower, upper);
-    std::swap(lower_residual, upper_residual);
-  }
-  const double time_scale = std::max({
-      1.0, std::abs(request.reception_time), std::abs(lower),
-      std::abs(upper)});
-  const double tolerance = request.root_relative_tolerance * time_scale;
-  const double residual_tolerance =
-      request.root_relative_tolerance *
-      std::max(1.0, request.field_speed * time_scale);
-  double point = 0.5 * (lower + upper);
+  const bool lower_negative = lower_residual < 0;
+  double point = std::midpoint(lower, upper);
   for (std::size_t iteration = 0U; iteration < 96U; ++iteration) {
     const RootSample sample = sample_root(
         request, source_history, receiver_position, point);
-    if (std::abs(sample.residual) <= residual_tolerance ||
-        upper - lower <= tolerance) {
+    const double scale = std::max(1.0, std::abs(point));
+    if (std::abs(sample.residual) <= request.root_relative_tolerance *
+            std::max(1.0, request.field_speed * std::abs(point)) ||
+        upper - lower <= request.root_relative_tolerance * scale) {
       return point;
     }
-    if (sample.residual < 0.0) {
+    if ((sample.residual < 0.0) == lower_negative) {
       lower = point;
-      lower_residual = sample.residual;
     } else {
       upper = point;
-      upper_residual = sample.residual;
     }
     const double newton = sample.source_normal == 0.0
         ? std::numeric_limits<double>::quiet_NaN()
         : point - sample.residual / sample.source_normal;
     point = std::isfinite(newton) && newton > lower && newton < upper
         ? newton
-        : 0.5 * (lower + upper);
+        : std::midpoint(lower, upper);
   }
   return std::nullopt;
 }
@@ -190,7 +239,7 @@ std::optional<double> solve_bracket(
 std::optional<double> solve_stationary_bracket(
     const DisplayEvaluationRequest& request,
     const RetainedHistory& source_history,
-    const Vector& receiver_position,
+    const ReceptionPoint& receiver_position,
     double lower,
     double upper,
     double lower_normal,
@@ -200,15 +249,12 @@ std::optional<double> solve_stationary_bracket(
   if ((lower_normal < 0.0) == (upper_normal < 0.0)) {
     return std::nullopt;
   }
-  const double time_scale = std::max({
-      1.0, std::abs(request.reception_time), std::abs(lower),
-      std::abs(upper)});
-  const double tolerance = request.root_relative_tolerance * time_scale;
   for (std::size_t iteration = 0U; iteration < 96U; ++iteration) {
-    const double midpoint = 0.5 * (lower + upper);
+    const double midpoint = std::midpoint(lower, upper);
     const double midpoint_normal = sample_root(
         request, source_history, receiver_position, midpoint).source_normal;
-    if (upper - lower <= tolerance) return midpoint;
+    if (midpoint_normal == 0 || upper - lower <= request.root_relative_tolerance *
+        std::max(1.0, std::abs(midpoint))) return midpoint;
     if ((lower_normal < 0.0) == (midpoint_normal < 0.0)) {
       lower = midpoint;
       lower_normal = midpoint_normal;
@@ -221,16 +267,15 @@ std::optional<double> solve_stationary_bracket(
 }
 
 struct PairRoots {
+  // Signed emission offsets from reception. A strictly past hit is negative.
   std::vector<double> roots;
   std::string failure_code;
 };
 
 double acceleration_upper_bound(
     const CubicHistorySegment& segment,
-    double lower,
-    double upper) {
-  const double lower_local = lower - segment.t_start();
-  const double upper_local = upper - segment.t_start();
+    double lower_local,
+    double upper_local) {
   Vector component_bounds{};
   for (std::size_t axis = 0U; axis < 3U; ++axis) {
     const auto& coefficient = segment.coefficient_values()[axis];
@@ -244,51 +289,65 @@ double acceleration_upper_bound(
   return norm(component_bounds);
 }
 
-double residual_variation_upper_bound(
+// For two times on one cubic, divide the self displacement by its strictly
+// positive age. A delayed hit requires the resulting mean speed to equal
+// field speed. This test stays meaningful all the way down to zero age.
+bool self_chord_excludes_hit(const CubicHistorySegment& segment,
+                             double reception_local, const Interval& offset,
+                             double field_speed) {
+  const Interval u = Interval::point(reception_local);
+  const Interval two = Interval::point(2.0);
+  const Interval three = Interval::point(3.0);
+  Interval speed_squared = Interval::point(0.0);
+  for (const auto& component : segment.coefficient_values()) {
+    const Interval linear = Interval::point(component[1]);
+    const Interval quadratic = Interval::point(component[2]);
+    const Interval cubic = Interval::point(component[3]);
+    const Interval velocity = linear + u * (two * quadratic + three * u * cubic);
+    const Interval half_acceleration = quadratic + three * u * cubic;
+    const Interval mean_velocity = velocity + offset * (half_acceleration + offset * cubic);
+    speed_squared = speed_squared + interval_square(mean_velocity);
+  }
+  return (speed_squared - interval_square(Interval::point(field_speed))).excludes_zero();
+}
+
+double normal_variation_upper_bound(
     const RootSample& midpoint_sample,
     const CubicHistorySegment& segment,
-    double lower,
-    double upper,
-    double global_lipschitz) {
-  const double half_width = 0.5 * (upper - lower);
+    double lower_local,
+    double upper_local,
+    double half_width) {
   const double acceleration_bound =
-      acceleration_upper_bound(segment, lower, upper);
+      acceleration_upper_bound(segment, lower_local, upper_local);
   const double midpoint_speed = norm(midpoint_sample.source_velocity);
   const double speed_bound =
       midpoint_speed + acceleration_bound * half_width;
   const double separation_lower =
       midpoint_sample.separation - speed_bound * half_width;
   if (!(separation_lower > 0.0) || !std::isfinite(separation_lower)) {
-    return global_lipschitz * half_width;
+    return std::numeric_limits<double>::infinity();
   }
   const double source_normal_derivative_bound =
       acceleration_bound + speed_bound * speed_bound / separation_lower;
-  const double local_bound =
-      std::abs(midpoint_sample.source_normal) * half_width +
-      0.5 * source_normal_derivative_bound * half_width * half_width;
-  const double rounded_bound = std::nextafter(
-      local_bound * (1.0 + 64.0 * std::numeric_limits<double>::epsilon()),
+  return std::nextafter(
+      half_width * source_normal_derivative_bound * (1 + 64 * std::numeric_limits<double>::epsilon()),
       std::numeric_limits<double>::infinity());
-  return std::min(global_lipschitz * half_width, rounded_bound);
 }
 
 PairRoots find_roots(
     const DisplayEvaluationRequest& request,
-    const DisplayEvaluationPath& receiver,
     const DisplayEvaluationPath& source,
     const RetainedHistory& source_history,
     const SourceSummary& source_summary,
-    const Vector& receiver_position) {
+    const ReceptionPoint& receiver_position) {
   PairRoots result;
-  const double lower = source.history->t_start();
-  const double upper = std::nextafter(
-      request.reception_time, -std::numeric_limits<double>::infinity());
-  if (!(lower < upper) || upper > source.history->t_end()) {
+  const double lower = source.history->t_start() - request.reception_time;
+  const double upper = std::nextafter(0.0, -std::numeric_limits<double>::infinity());
+  if (!(lower < upper) || upper > source.history->t_end() - request.reception_time) {
     result.failure_code = "display_insufficient_history_depth";
     return result;
   }
-  if (receiver.path_id == source.path_id &&
-      source_summary.sub_field_speed) {
+  if (receiver_position.chord_segment_start && source_summary.sub_field_speed) {
     return result;
   }
   const double lower_residual = sample_root(
@@ -302,9 +361,22 @@ PairRoots find_roots(
       result.failure_code = "display_insufficient_history_depth";
       return result;
     }
-    const auto root = solve_bracket(
-        request, source_history, receiver_position, lower, upper,
-        lower_residual, upper_residual);
+    // The residual is monotone. Locate its segment first so a root at a
+    // join is returned exactly and selects the right-hand acceleration.
+    std::size_t first = 0, last = source_history.segments().size() - 1;
+    while (first < last) {
+      const auto mid = first + (last - first) / 2;
+      const double join = source_history.segments().pin(mid)->t_end() - request.reception_time;
+      if (join >= upper || sample_root(request, source_history, receiver_position, join).residual >= 0)
+        last = mid;
+      else first = mid + 1;
+    }
+    const auto segment = source_history.segments().pin(first);
+    const double lo = segment->t_start() - request.reception_time;
+    const double hi = std::min(upper, segment->t_end() - request.reception_time);
+    const auto root = solve_bracket(request, source_history, receiver_position, lo, hi,
+        lo == lower ? lower_residual : sample_root(request, source_history, receiver_position, lo).residual,
+        hi == upper ? upper_residual : sample_root(request, source_history, receiver_position, hi).residual);
     if (!root.has_value()) {
       result.failure_code = "display_root_solve_not_converged";
       return result;
@@ -313,9 +385,10 @@ PairRoots find_roots(
     return result;
   }
 
+  const bool coincident = receiver_position.chord_segment_start.has_value();
   for (const auto& segment : source_history.segments()) {
-    const double segment_lower = std::max(lower, segment.t_start());
-    const double segment_upper = std::min(upper, segment.t_end());
+    const double segment_lower = segment.t_start() - request.reception_time;
+    const double segment_upper = std::min(upper, segment.t_end() - request.reception_time);
     if (!(segment_lower < segment_upper)) continue;
     struct Cell {
       double lower;
@@ -334,13 +407,6 @@ PairRoots find_roots(
     constexpr std::size_t kMaximumCellsPerSegment = 4096U;
     constexpr std::size_t kMaximumDepth = 48U;
     std::size_t visited_cells = 0U;
-    const double time_scale = std::max({
-        1.0, std::abs(request.reception_time), std::abs(segment_lower),
-        std::abs(segment_upper)});
-    const double time_tolerance =
-        request.root_relative_tolerance * time_scale;
-    const double residual_tolerance = request.root_relative_tolerance *
-        std::max(1.0, request.field_speed * time_scale);
     const double residual_lipschitz =
         request.field_speed + source_summary.speed_upper;
     while (!pending.empty()) {
@@ -350,10 +416,32 @@ PairRoots find_roots(
         result.failure_code = "display_root_isolation_unresolved";
         return result;
       }
+      const double midpoint = std::midpoint(cell.lower, cell.upper);
+      const auto midpoint_sample = sample_root(request, source_history, receiver_position, midpoint);
+      const double midpoint_residual = midpoint_sample.residual;
+      const double half_width = 0.5 * (cell.upper - cell.lower);
+      const double time_tolerance = request.root_relative_tolerance * std::max(1.0, std::abs(midpoint));
+      const double residual_tolerance = request.root_relative_tolerance *
+          std::max(1.0, request.field_speed * std::abs(midpoint));
+      if (receiver_position.chord_segment_start == segment.t_start() &&
+          self_chord_excludes_hit(segment, -segment_lower,
+                                  Interval(cell.lower, cell.upper), request.field_speed)) {
+        continue;
+      }
+      if (coincident && -cell.lower <= 8 * time_tolerance) {
+        result.failure_code = "display_root_isolation_unresolved";
+        return result;
+      }
+      const double normal_variation = normal_variation_upper_bound(midpoint_sample, segment,
+          cell.lower - segment_lower, cell.upper - segment_lower, half_width);
+      const bool monotone = std::abs(midpoint_sample.source_normal) > normal_variation;
       const bool sign_change =
           (cell.lower_residual <= 0.0 && cell.upper_residual >= 0.0) ||
           (cell.lower_residual >= 0.0 && cell.upper_residual <= 0.0);
-      if (sign_change) {
+      if (monotone && !sign_change) continue;
+      // A sign change guarantees existence; the derivative bound gives
+      // uniqueness. Subdivide an ambiguous crossing before counting it.
+      if (sign_change && monotone) {
         const auto root = solve_bracket(
             request, source_history, receiver_position,
             cell.lower, cell.upper,
@@ -362,12 +450,10 @@ PairRoots find_roots(
           result.failure_code = "display_root_solve_not_converged";
           return result;
         }
-        if (receiver.path_id == source.path_id &&
+        if (coincident &&
             upper - *root <= 8.0 * time_tolerance) {
-          // The master-equation pair domain excludes the coincident
-          // zero-delay self endpoint. Keep delayed self roots, including
-          // every root more than the declared display root resolution away.
-          continue;
+          result.failure_code = "display_root_isolation_unresolved";
+          return result;
         }
         const double dedup = request.root_relative_tolerance *
             std::max(1.0, std::abs(*root));
@@ -395,7 +481,8 @@ PairRoots find_roots(
             request, source_history, receiver_position,
             cell.lower, cell.upper,
             lower_sample.source_normal, upper_sample.source_normal);
-        if (stationary.has_value()) {
+        if (stationary.has_value() &&
+            !(coincident && -*stationary <= 8 * time_tolerance)) {
           const RootSample stationary_sample = sample_root(
               request, source_history, receiver_position, *stationary);
           if (std::abs(stationary_sample.residual) <= residual_tolerance) {
@@ -455,34 +542,13 @@ PairRoots find_roots(
           }
         }
       }
-      const double midpoint = 0.5 * (cell.lower + cell.upper);
-      const RootSample midpoint_sample = sample_root(
-          request, source_history, receiver_position, midpoint);
-      const double midpoint_residual = midpoint_sample.residual;
-      const double half_width = 0.5 * (cell.upper - cell.lower);
-      const double residual_variation = residual_variation_upper_bound(
-          midpoint_sample, segment, cell.lower, cell.upper,
-          residual_lipschitz);
+      const double residual_variation = half_width * std::min(residual_lipschitz,
+          std::abs(midpoint_sample.source_normal) + 0.5 * normal_variation);
       if (std::abs(midpoint_residual) >
           residual_variation + residual_tolerance) {
         continue;
       }
-      if (std::abs(midpoint_residual) <= residual_tolerance &&
-          half_width <= time_tolerance) {
-        if (receiver.path_id == source.path_id && cell.upper == upper) {
-          // A no-sign-change contact in the last resolution cell is the
-          // excluded coincident endpoint, not a delayed self interaction.
-          continue;
-        }
-        const auto insertion = std::lower_bound(
-            result.roots.begin(), result.roots.end(), midpoint);
-        result.roots.insert(insertion, midpoint);
-        continue;
-      }
       if (cell.depth >= kMaximumDepth || half_width <= time_tolerance) {
-        if (receiver.path_id == source.path_id && cell.upper == upper) {
-          continue;
-        }
         result.failure_code = "display_root_isolation_unresolved";
         return result;
       }
@@ -505,9 +571,8 @@ Vector finite_width_integrand(
     const Vector& receiver_position,
     const Vector& receiver_velocity,
     double emission) {
-  const Vector source_position = evaluate_history(
-      source_history, emission, false);
-  const Vector displacement = subtract(receiver_position, source_position);
+  const auto displacement = subtract(receiver_position,
+      emission_position(source_history, request.reception_time, emission));
   const double separation = norm(displacement);
   const double radial_square = separation * separation +
       request.core_scale * request.core_scale;
@@ -521,8 +586,7 @@ Vector finite_width_integrand(
   }
   // The receiver factor belongs to root playback, not acceleration weighting.
   (void)receiver_velocity;
-  const double residual = separation - request.field_speed *
-      (request.reception_time - emission);
+  const double residual = separation + request.field_speed * emission;
   const double width_square = request.causal_width * request.causal_width;
   const double mollifier = std::exp(
       -residual * residual / (2.0 * width_square)) /
@@ -541,13 +605,12 @@ Vector regulated_pair_acceleration(
     const DisplayEvaluationPath& receiver,
     const DisplayEvaluationPath& source,
     const RetainedHistory& source_history,
-    const Vector& receiver_position,
+    const ReceptionPoint& receiver_position,
     const Vector& receiver_velocity,
     const std::vector<double>& roots) {
   std::vector<std::pair<double, double>> windows;
-  const double lower = source.history->t_start();
-  const double upper = std::nextafter(
-      request.reception_time, -std::numeric_limits<double>::infinity());
+  const double lower = source.history->t_start() - request.reception_time;
+  const double upper = std::nextafter(0.0, -std::numeric_limits<double>::infinity());
   const auto append_window = [&](double center, double source_normal) {
     const double speed_floor = std::max(
         std::abs(source_normal), 0.25 * request.field_speed);
@@ -588,12 +651,196 @@ Vector regulated_pair_acceleration(
         total = add(total, scale(
             radius * kGaussWeights[index],
             finite_width_integrand(
-                request, receiver, source, source_history, receiver_position,
+                request, receiver, source, source_history, receiver_position.position,
                 receiver_velocity, emission)));
       }
     }
   }
   return total;
+}
+
+using ResearchModel = DisplayResearchEquation;
+
+// On the proposed step r(t) = r + t*b + t^2*c, with t normalized to [0,1].
+// Interior extrema of squared distance solve r(t) dot r'(t) = 0.
+double minimum_candidate_range(const Vector& r, const Vector& b, const Vector& c) {
+  double minimum = std::min(norm(r), norm(add(r, add(b, c))));
+  for (const double t : boost::math::tools::cubic_roots(2 * dot(c, c), 3 * dot(b, c),
+           dot(b, b) + 2 * dot(r, c), dot(r, b))) {
+    if (t > 0 && t < 1) minimum = std::min(minimum, norm(add(r, scale(t, add(b, scale(t, c))))));
+  }
+  return minimum;
+}
+
+// Instantaneous pair laws solve the accelerations at both ends together.
+std::array<Vector, 2> instantaneous_pair(
+    const DisplayEvaluationRequest& request, const Vector& displacement,
+    const Vector& u, const Vector& v) {
+  const double range = norm(displacement);
+  const double coupling = request.coupling * request.paths[0].charge * request.paths[1].charge;
+  if (!(range > 0)) throw std::runtime_error("display_singular_chart");
+  const Vector n = scale(1 / range, displacement);
+  const Vector w = subtract(u, v);
+  const double s = dot(w, n);
+  const Vector transverse = subtract(w, scale(s, n));
+  const double g = coupling / (range * range);
+  const double b = coupling / range;
+  if (request.research_equation == ResearchModel::instantaneous_weber) {
+    const double denominator = 1 - 2 * b;
+    if (std::abs(denominator) <= std::sqrt(std::numeric_limits<double>::epsilon())) {
+      throw std::runtime_error("display_singular_acceleration_solve");
+    }
+    const Vector a = scale(g * (1 - s*s/2 + dot(transverse, transverse)) / denominator, n);
+    return {a, scale(-1, a)};
+  }
+
+  if (norm(u) > 0.1 || norm(v) > 0.1 || std::abs(b) > 0.05) {
+    throw std::runtime_error("display_darwin_domain");
+  }
+  // The cross block of the velocity Hessian is B = b (I + nn^T)/2.
+  const double nu = dot(u, n);
+  const double nv = dot(v, n);
+  const Vector gradient = scale(g / 2,
+      subtract(add(scale(nv, u), scale(nu, v)),
+               scale(dot(u, v) + 3 * nu * nv, n)));
+  const auto block_derivative = [&](const Vector& x) {
+    return scale(g / 2, add(scale(-s, add(x, scale(dot(n, x), n))),
+        add(scale(dot(n, x), transverse), scale(dot(transverse, x), n))));
+  };
+  const Vector direct = add(scale(g, n), gradient);
+  const Vector rhs_a = subtract(direct, block_derivative(v));
+  const Vector rhs_b = subtract(scale(-1, direct), block_derivative(u));
+  const auto inverse = [&](const Vector& rhs, double sign) {
+    const Vector radial = scale(dot(rhs, n), n);
+    return add(scale(1 / (1 + sign * b), radial),
+               scale(1 / (1 + sign * b / 2), subtract(rhs, radial)));
+  };
+  const Vector sum = inverse(add(rhs_a, rhs_b), 1);
+  const Vector difference = inverse(subtract(rhs_a, rhs_b), -1);
+  return {scale(0.5, add(sum, difference)), scale(0.5, subtract(sum, difference))};
+}
+
+Vector research_root_acceleration(
+    const DisplayEvaluationRequest& request, const Vector& u, const RootSample& sample, double coupling) {
+  const double range = sample.separation;
+  const double d = sample.source_normal;
+  if (request.research_equation == ResearchModel::smooth_short_range) {
+    // In normalized units the weakening length is K, independent of the polarity product.
+    const double length = std::hypot(range, request.coupling);
+    const Vector radial = {sample.displacement[0] / length, sample.displacement[1] / length,
+                           sample.displacement[2] / length};
+    return scale((coupling / length) / length / std::abs(d), radial);
+  }
+  const Vector n = scale(1 / range, sample.displacement);
+  if (request.research_equation == ResearchModel::three_halves) {
+    return scale(coupling / (std::abs(d) * range * std::sqrt(range)), n);
+  }
+  const auto& v = sample.source_velocity;
+  const auto& a = sample.source_acceleration;
+  if (request.research_equation == ResearchModel::delayed_weber) {
+    const double p = (1 - dot(n, u)) / d;
+    const Vector w = subtract(u, scale(p, v));
+    const Vector transverse = subtract(w, scale(dot(w, n), n));
+    const double curvature = (dot(transverse, transverse) - range * p*p * dot(n, a)) / d;
+    const double denominator = 1 - coupling / (range * d*d);
+    if (std::abs(denominator) <= std::sqrt(std::numeric_limits<double>::epsilon())) {
+      throw std::runtime_error("display_singular_acceleration_solve");
+    }
+    return scale(coupling / (range * range * d) *
+        (1 - (1-p)*(1-p)/2 + curvature) / denominator, n);
+  }
+
+  const double velocity_factor = 1 - dot(v, v);
+  const double multiplier = coupling / (range * range * d*d*d);
+  const double radial_acceleration = dot(n, a);
+  if (request.research_equation == ResearchModel::amplitude_gradient) {
+    return scale(multiplier, subtract(scale(velocity_factor + range * radial_acceleration, n),
+                                     scale(d, v)));
+  }
+  const Vector electric = scale(multiplier,
+      subtract(scale(velocity_factor + range * radial_acceleration, subtract(n, v)),
+               scale(range * d, a)));
+  if (request.research_equation == ResearchModel::maxwell_e) return electric;
+  return add(scale(1 - dot(u, n), electric), scale(dot(u, electric), n));
+}
+
+// On a nominal subwake history the gap increases strictly with emission
+// time. Locate the two support edges and the triangular window's apex.
+Vector triangular_pair_acceleration(
+    const DisplayEvaluationRequest& request, const RetainedHistory& source,
+    const Vector& receiver_position, double coupling) {
+  const double width = request.causal_width;
+  const double core = request.core_scale;
+  const double start = source.t_start() - request.reception_time;
+  const double end = 0;
+  const auto displacement = [&](double emission) {
+    return subtract(receiver_position, emission_position(source, request.reception_time, emission));
+  };
+  const auto gap = [&](double emission) {
+    return norm(displacement(emission)) + emission;
+  };
+  const double first_gap = gap(start);
+  const double last_gap = gap(end);
+  if (first_gap > -width) throw std::runtime_error("display_insufficient_history_depth");
+  const auto crossing = [&](double target) {
+    if (target >= last_gap) return end;
+    double lower = start;
+    double upper = end;
+    while (true) {
+      const double middle = std::midpoint(lower, upper);
+      if (middle == lower || middle == upper)
+        return std::abs(gap(lower) - target) < std::abs(gap(upper) - target) ? lower : upper;
+      const double value = gap(middle);
+      if (value == target) return middle;
+      if (value < target) lower = middle;
+      else upper = middle;
+    }
+  };
+  const auto integrate = [&](double lo, double hi) {
+    const double radius = (hi - lo) / 2;
+    const double middle = lo + radius;
+    Vector sum{};
+    for (std::size_t i = 0; i < kGaussNodes.size(); ++i) {
+      for (const double sign : {-1.0, 1.0}) {
+        const double emission = middle + sign * radius * kGaussNodes[i];
+        const Vector r = displacement(emission);
+        const double softened = std::hypot(norm(r), core);
+        const double window = std::max(0.0, 1 - std::abs(norm(r) - (end - emission)) / width) / width;
+        sum = add(sum, scale(radius * kGaussWeights[i] * window /
+                            (softened * softened * softened), r));
+      }
+    }
+    return sum;
+  };
+  const auto adaptive = [&](auto&& self, double lo, double hi, Vector coarse,
+                            unsigned depth) -> Vector {
+    const double mid = lo + (hi - lo) / 2;
+    const Vector left = integrate(lo, mid);
+    const Vector right = integrate(mid, hi);
+    const Vector fine = add(left, right);
+    if (norm(subtract(fine, coarse)) <= 1e-9 * std::max(1.0, norm(fine))) return fine;
+    if (depth == 12 || mid == lo || mid == hi) {
+      throw std::runtime_error("display_causal_band_quadrature_unresolved");
+    }
+    return add(self(self, lo, mid, left, depth + 1),
+               self(self, mid, hi, right, depth + 1));
+  };
+  const std::array edges{crossing(-width), crossing(0), crossing(width)};
+  if (!(edges[0] < edges[1]) || (last_gap > 0 && !(edges[1] < edges[2])))
+    throw std::runtime_error("display_causal_band_quadrature_unresolved");
+  Vector total{};
+  for (std::size_t side = 0; side + 1 < edges.size(); ++side) {
+    double lo = edges[side];
+    const double end_side = edges[side + 1];
+    if (!(lo < end_side)) continue;
+    auto index = source.segment_index_at_offset(request.reception_time, lo);
+    while (lo < end_side) {
+      const double hi = std::min(end_side, source.segments().pin(index++)->t_end() - request.reception_time);
+      if (lo < hi) total = add(total, adaptive(adaptive, lo, hi, integrate(lo, hi), 0));
+      lo = hi;
+    }
+  }
+  return scale(coupling, total);
 }
 
 struct PairWork {
@@ -711,6 +958,17 @@ DisplayEvaluationResult evaluate_display_acceleration(
     std::vector<Vector> receiver_velocities(path_count);
     std::vector<SourceSummary> source_summaries;
     source_summaries.reserve(path_count);
+    const auto model = request.research_equation;
+    const bool instantaneous =
+        model == ResearchModel::instantaneous_weber || model == ResearchModel::darwin;
+    const bool causal_band = model == ResearchModel::triangular_reception;
+    const bool subwake = research_equation_requires_subwake_history(model);
+    if ((instantaneous || model == ResearchModel::delayed_weber) && path_count != 2) {
+      throw std::runtime_error("display_variant_requires_two_paths");
+    }
+    if (model != ResearchModel::none && (request.field_speed != 1 || request.allow_regulation)) {
+      throw std::runtime_error("display_invalid_evaluation_request");
+    }
     for (std::size_t index = 0U; index < path_count; ++index) {
       const auto& path = request.paths[index];
       if (path.history == nullptr || !std::isfinite(path.charge)) {
@@ -722,22 +980,64 @@ DisplayEvaluationResult evaluate_display_acceleration(
           *path.history, request.reception_time, true);
       source_summaries.push_back(summarize_source(
           *path.history, request.field_speed));
+      if (subwake && !source_summaries.back().sub_field_speed) {
+        throw std::runtime_error("display_variant_subwake_history_required");
+      }
+    }
+    if (instantaneous) {
+      const Vector r = subtract(receiver_positions[0], receiver_positions[1]);
+      const auto a = instantaneous_pair(request, r, receiver_velocities[0], receiver_velocities[1]);
+      const double h = request.step_duration;
+      const double reach = h * (norm(subtract(receiver_velocities[0], receiver_velocities[1])) +
+                                h * norm(subtract(a[0], a[1])) / 2);
+      const double coupling = request.coupling * request.paths[0].charge * request.paths[1].charge;
+      const double distance = norm(r);
+      if (model == ResearchModel::instantaneous_weber &&
+          (distance <= reach || std::abs(distance - 2*coupling) <= reach)) {
+        throw std::runtime_error("display_singular_acceleration_solve");
+      }
+      if (model == ResearchModel::darwin) {
+        double minimum = distance - reach;
+        if (!(minimum > 0 && std::abs(coupling) <= 0.05 * minimum)) {
+          minimum = minimum_candidate_range(r, scale(h, subtract(receiver_velocities[0], receiver_velocities[1])),
+                                            scale(h*h/2, subtract(a[0], a[1])));
+        }
+        if (!(minimum > 0 && std::abs(coupling) <= 0.05 * minimum) ||
+            norm(add(receiver_velocities[0], scale(h, a[0]))) > 0.1 ||
+            norm(add(receiver_velocities[1], scale(h, a[1]))) > 0.1)
+          throw std::runtime_error("display_darwin_domain");
+      }
+      for (std::size_t i = 0; i < path_count; ++i) {
+        if (!finite_vector(a[i])) throw std::runtime_error("display_nonfinite_state");
+        result.receiver_accelerations.push_back({request.paths[i].path_id, a[i]});
+      }
+      result.status = "display_evaluated";
+      result.total_wall_seconds = seconds_since(total_start);
+      return result;
     }
 
     std::vector<PairWork> pairs(pair_count);
     DisplayParallelExecutor executor(request.thread_count);
     const auto root_start = Clock::now();
-    executor.run(pair_count, [&](std::size_t pair_index) {
+    if (!causal_band) executor.run(pair_count, [&](std::size_t pair_index) {
       const std::size_t receiver_index = pair_index / path_count;
       const std::size_t source_index = pair_index % path_count;
       auto& pair = pairs[pair_index];
       try {
         pair.roots = find_roots(
-            request, request.paths[receiver_index],
-            request.paths[source_index], *request.paths[source_index].history,
+            request, request.paths[source_index], *request.paths[source_index].history,
             source_summaries[source_index],
-            receiver_positions[receiver_index]);
+            reception_point(request, request.paths[receiver_index], request.paths[source_index],
+                            receiver_positions[receiver_index], receiver_positions[source_index]));
         pair.failure_code = pair.roots.failure_code;
+        if (subwake && receiver_index != source_index) {
+          if (norm(subtract(receiver_positions[receiver_index], receiver_positions[source_index]))
+              <= 2 * request.step_duration) {
+            pair.failure_code = "display_variant_step_reaches_unretained_emission";
+          } else if (pair.failure_code.empty() && pair.roots.roots.size() != 1) {
+            pair.failure_code = "display_insufficient_history_depth";
+          }
+        }
       } catch (const std::runtime_error& error) {
         pair.failure_code = error.what();
       } catch (const std::exception&) {
@@ -765,11 +1065,19 @@ DisplayEvaluationResult evaluate_display_acceleration(
         const Vector& receiver_position = receiver_positions[receiver_index];
         const Vector& receiver_velocity = receiver_velocities[receiver_index];
         const Vector& current_source_position = receiver_positions[source_index];
+        const double signed_coupling = request.coupling * receiver.charge * source.charge;
+        if (causal_band) {
+          pair.acceleration = triangular_pair_acceleration(
+              request, *source.history, receiver_position, signed_coupling);
+          if (!finite_vector(pair.acceleration)) throw std::runtime_error("display_nonfinite_state");
+          return;
+        }
         bool regulated = false;
+        const auto reception = reception_point(request, receiver, source, receiver_position, current_source_position);
         for (const double root : pair.roots.roots) {
           const RootSample sample = sample_root(
               request, *request.paths[source_index].history,
-              receiver_position, root);
+              reception, root);
           if (sample.separation > 0.0) {
             const double ratio = norm(subtract(
                 current_source_position, sample.source_position)) /
@@ -806,7 +1114,7 @@ DisplayEvaluationResult evaluate_display_acceleration(
             throw std::runtime_error("display_singular_chart");
           pair.acceleration = regulated_pair_acceleration(
               request, receiver, source, *request.paths[source_index].history,
-              receiver_position,
+              reception,
               receiver_velocity, pair.roots.roots);
           return;
         }
@@ -814,12 +1122,16 @@ DisplayEvaluationResult evaluate_display_acceleration(
         for (const double root : pair.roots.roots) {
           const RootSample sample = sample_root(
               request, *request.paths[source_index].history,
-              receiver_position, root);
+              reception, root);
           if (!(sample.separation > 0.0) || sample.source_normal == 0.0) {
             throw std::runtime_error("display_nonfinite_state");
           }
-          const double factor = request.coupling * receiver.charge *
-              source.charge * request.field_speed / std::abs(sample.source_normal) /
+          if (model != ResearchModel::none) {
+            acceleration = add(acceleration, research_root_acceleration(
+                request, receiver_velocity, sample, signed_coupling));
+            continue;
+          }
+          const double factor = signed_coupling * request.field_speed / std::abs(sample.source_normal) /
               (sample.separation * sample.separation *
                (request.radial_kernel == RadialKernel::canonical_inverse_square ? sample.separation : 1.0));
           acceleration = add(
@@ -850,12 +1162,14 @@ DisplayEvaluationResult evaluate_display_acceleration(
           result.total_wall_seconds = seconds_since(total_start);
           return result;
         }
-        ++result.root_pair_count;
-        result.root_count += pair.roots.roots.size();
-        result.pair_root_counts.push_back({
-            request.paths[receiver_index].path_id,
-            request.paths[source_index].path_id,
-            pair.roots.roots.size()});
+        if (!causal_band) {
+          ++result.root_pair_count;
+          result.root_count += pair.roots.roots.size();
+          result.pair_root_counts.push_back({
+              request.paths[receiver_index].path_id,
+              request.paths[source_index].path_id,
+              pair.roots.roots.size()});
+        }
         total = add(total, pair.acceleration);
         result.emission_to_current_source_ratio_max = std::max(
             result.emission_to_current_source_ratio_max,

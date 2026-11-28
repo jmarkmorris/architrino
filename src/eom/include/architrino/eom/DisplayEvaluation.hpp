@@ -11,6 +11,26 @@
 
 namespace architrino::eom {
 
+enum class DisplayResearchEquation {
+  none,
+  amplitude_gradient,
+  maxwell_e,
+  maxwell_e_m,
+  instantaneous_weber,
+  delayed_weber,
+  darwin,
+  three_halves,
+  smooth_short_range,
+  triangular_reception,
+};
+
+constexpr bool research_equation_requires_subwake_history(DisplayResearchEquation equation) {
+  using Model = DisplayResearchEquation;
+  return equation == Model::amplitude_gradient || equation == Model::maxwell_e ||
+      equation == Model::maxwell_e_m || equation == Model::delayed_weber ||
+      equation == Model::triangular_reception;
+}
+
 struct DisplayEvaluationPath {
   std::string path_id;
   double charge = 0.0;
@@ -29,6 +49,8 @@ struct DisplayEvaluationRequest {
   std::size_t thread_count = 1U;
   bool allow_regulation = true;
   RadialKernel radial_kernel = RadialKernel::canonical_inverse_square;
+  DisplayResearchEquation research_equation = DisplayResearchEquation::none;
+  double step_duration = 0.0;
 };
 
 struct DisplayReceiverAcceleration {

@@ -33,6 +33,8 @@ The public project is available through:
 
 ### Sources, References, and Attribution
 
+[Reading Notes](../../../../markdown/aaa/archie/reading-notes.md) explores individual papers and the questions they raise for Architrino.
+
 Architrino uses references selectively to support understanding, verification, and continued research. They help readers examine assumptions, inspect original arguments, and evaluate conclusions. They are neither an exhaustive account of intellectual influences nor a reading requirement for every reader, and are not added merely to give an explanation the appearance of authority.
 
 A reference earns its place through a specific contribution to the passage in which it is used. Reasons to seek one include:

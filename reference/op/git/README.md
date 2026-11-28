@@ -10,9 +10,10 @@ Use this index to find the owner for a question; opening a guide does not author
 
 - [Git-backed knowledge architecture](git-backed-knowledge-architecture.md) explains source history, checks, provenance, and the bounded report-only option B integration and deferred wider adoption.
 - [Git and GitHub operating guide](git-github-operating-guide.md) explains repository setup, credentials, collaboration, and current versus deferred workflows.
+- [Agent-operated worktrees: proposed workflow and controlled trial](multi-agent-worktree-workflow.md) designs Claude, Codex and Gemini coordination with a synthetic test-repository trial and an explicit operator-intervention budget. Design requested November 11, 2026; not implemented, trialled or adopted.
 - [Development-process campaign checklist](../../priorities/development-process-review/processes-git-codex-claude.md#3-rollout-and-integration-plan) records completed, partial, open, and deferred implementation work.
 
-The guides explain the arrangement; the procedures below retain their execution authority. Additional linked worktrees, including temporary, permanent and teaching/evaluation experiments, are [rejected](git-github-operating-guide.md#283-how-we-would-evaluate-a-worktree-workflow); use the existing local checkout and preserve any pre-existing state.
+The guides explain the arrangement; the procedures below retain their execution authority. Additional linked worktrees, including temporary, permanent and teaching/evaluation experiments, are [rejected](git-github-operating-guide.md#283-how-we-would-evaluate-a-worktree-workflow); use the existing local checkout and preserve any pre-existing state. The November 11 design request reopens discussion and preparation of a controlled trial plan, not trial execution or production adoption.
 
 ## Procedures
 

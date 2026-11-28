@@ -2,6 +2,11 @@
 #include "architrino/eom/DisplayEvaluation.hpp"
 #include "architrino/eom/Decimal.hpp"
 #include "architrino/eom/EquationRegistry.hpp"
+#include "architrino/eom/MatchedPairEnclosure.hpp"
+#include "architrino/eom/ValidatedFarStep.hpp"
+#include "ResearchEquationProvider.hpp"
+#include "DisplayAffineFold.hpp"
+#include "DisplaySurfaceStep.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -11,18 +16,30 @@
 namespace architrino::eom {
 namespace eom=architrino::eom;
 namespace {
+// The fixed-step clock adds plain decimals. Expand finite scientific notation
+// once at admission so repeated steps keep the precision of the input tokens.
+std::string plain_display_time(const std::string& token) {
+  (void)parse_finite_double(token, "display time");
+  if (validated_far_step_plain_decimal(token)) return token;
+  const auto normalized = equation_decimal_identity(token);
+  if (normalized == "0") return normalized;
+  const auto separator = normalized.find('e');
+  const bool negative = normalized.front() == '-';
+  const std::size_t first_digit = negative ? 1 : 0;
+  std::string digits = normalized.substr(first_digit, separator - first_digit);
+  const int exponent = std::stoi(normalized.substr(separator + 1));
+  if (exponent >= 0) {
+    digits.append(exponent, '0');
+  } else {
+    const auto scale = static_cast<std::size_t>(-exponent);
+    if (digits.size() <= scale) digits.insert(0, scale + 1 - digits.size(), '0');
+    digits.insert(digits.size() - scale, ".");
+  }
+  return negative ? "-" + digits : digits;
+}
 bool is_exact_history_storage_failure(const std::string& s){return s.find("exact history")!=std::string::npos||s.find("exact_history")!=std::string::npos;}
 IntervalVector point_box(const std::array<double,3>& x){return {Interval::point(x[0]),Interval::point(x[1]),Interval::point(x[2])};}
-void project_surface(const SurfaceGeometryDefinition& definition,std::array<double,3>& x,std::array<double,3>& v){
-  if(definition.kind=="parallel-rings"){
-    const double radius=parse_finite_double(definition.radius,"ring radius"),gap=parse_finite_double(definition.separation,"ring separation"),rho=std::hypot(x[1],x[2]);if(!(rho>0))throw std::runtime_error("display_ring_singular_chart");
-    x[0]=x[0]<0?-gap/2:gap/2;x[1]*=radius/rho;x[2]*=radius/rho;v[0]=0;const double radial=(x[1]*v[1]+x[2]*v[2])/(radius*radius);v[1]-=radial*x[1];v[2]-=radial*x[2];return;
-  }
-  const SurfaceGeometry shape(definition);
-  for(unsigned iteration=0;iteration<8;++iteration){const auto g=shape.evaluate(point_box(x));const double denominator=g.gradient_squared.midpoint();if(!(denominator>0))throw std::runtime_error("display_surface_singular_chart");const double correction=g.defining_value.midpoint()/denominator;for(std::size_t i=0;i<3;++i)x[i]-=correction*g.gradient[i].midpoint();}
-  const auto g=shape.evaluate(point_box(x));double dot=0;for(std::size_t i=0;i<3;++i)dot+=v[i]*g.gradient[i].midpoint();
-  for(std::size_t i=0;i<3;++i)v[i]-=dot*g.gradient[i].midpoint()/g.gradient_squared.midpoint();
-}
+
 }
 std::string display_decimal_token(double value) {
   if (!std::isfinite(value)) {
@@ -39,18 +56,24 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
   if(equation_decimal_identity(request.field_speed)!="1e0")
     throw std::invalid_argument("exploratory evolution requires normalized field speed 1");
   (void)require_equation_provider(request);
+  std::optional<SurfaceGeometry> display_shape;
+  if (request.surface_geometry) {
+    display_shape.emplace(*request.surface_geometry);
+  }
   std::set<std::string> ids;
   for(const auto& path:request.paths)if(path.path_id.empty()||!ids.insert(path.path_id).second)
     throw std::invalid_argument("exploratory paths require unique identities");
   double current_time =
       eom::parse_finite_double(request.start_time, "display start time");
-  const double requested_end =
-      eom::parse_finite_double(request.end_time, "display end time");
-  const double requested_step =
-      eom::parse_finite_double(request.initial_step, "display initial step");
-  if (!std::isfinite(current_time) || !std::isfinite(requested_end) ||
-      !std::isfinite(requested_step) || !(requested_end > current_time) ||
-      !(requested_step > 0.0)) {
+  std::string clock_time = plain_display_time(request.start_time);
+  const std::string requested_end = plain_display_time(request.end_time);
+  std::string step = plain_display_time(request.initial_step);
+  if (!request.maximum_step.empty()) {
+    const auto maximum = plain_display_time(request.maximum_step);
+    if (compare_exact_decimal_tokens(maximum, step) < 0) step = maximum;
+  }
+  if (compare_exact_decimal_tokens(requested_end, clock_time) <= 0 ||
+      compare_exact_decimal_tokens(step, "0") <= 0) {
     throw std::invalid_argument("display_invalid_evaluation_request");
   }
   std::vector<eom::NativePublishedPath> histories=request.continuation_histories;
@@ -91,7 +114,7 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
         .steps = {},
         .accepted_step_count = 0U,
         .rejected_step_count = 0U,
-        .controller_step_size = request.initial_step,
+        .controller_step_size = step,
         .halt_code = "memory_budget_exhausted",
         .evidence_status = "failed",
         .memory_budget_bytes = request.memory_budget_bytes,
@@ -102,15 +125,26 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
   }
   std::size_t accepted_steps = request.initial_accepted_step_count;
   std::vector<SurfaceReceiverDiagnostic> diagnostics;
+  std::vector<display_fold::SourceIndex> affine_sources;
   std::string current_time_token = request.start_time;
   std::string halt_code;
-  while (current_time < requested_end) {
+  while (current_time_token != request.end_time) {
     if(request.cancellation_requested && request.cancellation_requested()){halt_code="cancelled_at_accepted_boundary";break;}
     if(memory_estimate_bytes + static_cast<long double>(accepted_steps-request.initial_accepted_step_count)*histories.size()*4096 > request.memory_budget_bytes){halt_code="memory_budget_exhausted";break;}
     if (accepted_steps >= request.max_step_attempts) {
       halt_code = "numeric_resource_limit_exhausted";
       break;
     }
+    const auto next_tick = validated_far_step_decimal_sum(clock_time, step);
+    const bool final_tick = compare_exact_decimal_tokens(next_tick, requested_end) >= 0;
+    const auto& end_time_token = final_tick ? request.end_time : next_tick;
+    const double end_time = parse_finite_double(end_time_token, "display step end");
+    if (!(end_time > current_time)) {
+      halt_code = "display_time_resolution_exhausted";
+      break;
+    }
+    // Nominal history polynomials evaluate at this binary64 local offset.
+    const double dt = end_time - current_time;
     eom::DisplayEvaluationRequest display_request{
         .paths = {},
         .reception_time = current_time,
@@ -141,6 +175,8 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
     }
     display_request.allow_regulation = request.chart_policy != "sharp";
     display_request.radial_kernel = logarithmic_equation_selected(request)?RadialKernel::logarithmic_inverse_distance:RadialKernel::canonical_inverse_square;
+    display_request.step_duration = dt;
+    select_research_display_equation(request, display_request);
     const auto evaluated = eom::evaluate_display_acceleration(display_request);
     if (evaluated.status != "display_evaluated") {
       if (is_exact_history_storage_failure(evaluated.failure_code)) {
@@ -159,15 +195,6 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
       acceleration_by_path.emplace(
           receiver.receiver_path_id, receiver.acceleration);
     }
-    const double rounding = 64 * std::numeric_limits<double>::epsilon() *
-        std::max({1.0,std::abs(current_time),std::abs(requested_end)});
-    const double end_time = requested_end-current_time <= requested_step+rounding
-        ? requested_end : current_time+requested_step;
-    const std::string end_time_token = end_time == requested_end
-        ? request.end_time
-        : display_decimal_token(end_time);
-    if(!(end_time>current_time))throw std::runtime_error("display_time_resolution_exhausted");
-    const double dt=end_time-current_time;
     std::vector<SurfaceReceiverDiagnostic> step_diagnostics;
     std::vector<eom::NativePublishedPath> next_histories;
     next_histories.reserve(histories.size());
@@ -187,8 +214,7 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
           for(std::size_t k=0;k<3;++k){along[k]=component*tangent[k];discarded[k]=acceleration[k]-along[k];support[k]=curvature[k]-discarded[k];total[k]=along[k]+curvature[k];}
           SurfaceReceiverDiagnostic row{path.path_id,current_time_token,current_time_token,point_box(acceleration),point_box(along),point_box(discarded),point_box(curvature),point_box(support),point_box(total),Interval::point(0)};step_diagnostics.push_back(std::move(row));acceleration=total;
         }else{
-          const SurfaceGeometry shape(*request.surface_geometry);
-          const auto constrained=evaluate_surface_constraint(shape, point_box(position),point_box(velocity),point_box(acceleration),{point_box({0,0,0}),point_box({0,0,0}),point_box({0,0,0})});
+          const auto constrained=evaluate_surface_constraint(*display_shape, point_box(position),point_box(velocity),point_box(acceleration),{point_box({0,0,0}),point_box({0,0,0}),point_box({0,0,0})});
           for(std::size_t axis=0;axis<3;++axis)acceleration[axis]=constrained.diagnostic.total_acceleration[axis].midpoint();
           auto row=constrained.diagnostic;row.path_id=path.path_id;row.reception_lower=current_time_token;row.reception_upper=current_time_token;step_diagnostics.push_back(std::move(row));
         }
@@ -196,7 +222,9 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
       eom::CubicCoefficientTokens coefficients{};
       double position_scale = 1.0;
       double velocity_scale = 1.0;
+      std::array<double,3> endpoint_velocity{};
       for (std::size_t axis = 0U; axis < 3U; ++axis) {
+        endpoint_velocity[axis] = velocity[axis] + dt * acceleration[axis];
         coefficients[axis] = {
             display_decimal_token(position[axis]),
             display_decimal_token(velocity[axis]),
@@ -207,13 +235,21 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
         velocity_scale = std::max(velocity_scale, std::abs(velocity[axis]));
       }
       if(request.surface_geometry){
-        std::array<double,3> next_position{},next_velocity{};
-        for(std::size_t axis=0;axis<3;++axis){next_position[axis]=position[axis]+dt*velocity[axis]+0.5*dt*dt*acceleration[axis];next_velocity[axis]=velocity[axis]+dt*acceleration[axis];}
-        project_surface(*request.surface_geometry,next_position,next_velocity);
-        for(std::size_t axis=0;axis<3;++axis){const double delta=next_position[axis]-position[axis];coefficients[axis][2]=display_decimal_token(3*delta/(dt*dt)-(2*velocity[axis]+next_velocity[axis])/dt);coefficients[axis][3]=display_decimal_token(-2*delta/(dt*dt*dt)+(velocity[axis]+next_velocity[axis])/(dt*dt));}
+        const auto endpoint = display_surface::step(*display_shape, position, velocity,
+            step_diagnostics.back().tangent_interaction, dt);
+        endpoint_velocity = endpoint.velocity;
+        for (std::size_t axis = 0; axis < 3; ++axis) {
+          const double delta = endpoint.displacement[axis];
+          coefficients[axis][2] = display_decimal_token(3 * delta / (dt*dt) - (2*velocity[axis] + endpoint_velocity[axis]) / dt);
+          coefficients[axis][3] = display_decimal_token(-2 * delta / (dt*dt*dt) + (velocity[axis] + endpoint_velocity[axis]) / (dt*dt));
+        }
+      }
+      if (research_equation_requires_subwake_history(display_request.research_equation) &&
+          std::hypot(endpoint_velocity[0], endpoint_velocity[1], endpoint_velocity[2]) >= 1) {
+        halt_code = "display_variant_subwake_history_required";
+        break;
       }
       if(request.equation_selection && request.equation_selection->speed_domain!="unrestricted"){
-        std::array<double,3> endpoint_velocity{};for(std::size_t axis=0;axis<3;++axis)endpoint_velocity[axis]=velocity[axis]+dt*acceleration[axis];
         const double speed=std::hypot(endpoint_velocity[0],endpoint_velocity[1],endpoint_velocity[2]);
         if(speed>1 || (request.equation_selection->speed_domain=="strict" && speed>=1)){halt_code="speed_domain_point_boundary";break;}
       }
@@ -233,10 +269,16 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
           path.path_id, path.history.appended(std::move(candidate))});
     }
     if(next_histories.size()!=histories.size())break;
+    if (!request.surface_geometry && display_fold::supported(display_request) &&
+        display_fold::step_crosses(next_histories, affine_sources)) {
+      halt_code = "display_singular_chart";
+      break;
+    }
     diagnostics.insert(diagnostics.end(),step_diagnostics.begin(),step_diagnostics.end());
     histories = std::move(next_histories);
     current_time = end_time;
     current_time_token = end_time_token;
+    clock_time = final_tick ? requested_end : next_tick;
     ++accepted_steps;
     if (request.accepted_paths_callback) request.accepted_paths_callback(accepted_steps, current_time_token, histories);
     if(request.accepted_step_callback)request.accepted_step_callback(accepted_steps,current_time_token);
@@ -254,7 +296,7 @@ eom::NativeCoupledEvolutionCertificate evolve_display_point_histories(
       .steps = {},
       .accepted_step_count = accepted_steps,
       .rejected_step_count = request.initial_rejected_step_count,
-      .controller_step_size = request.initial_step,
+      .controller_step_size = step,
       .halt_code = completed ? "" : halt_code,
       .evidence_status = completed ? "display-only" : "failed",
       .memory_budget_bytes = request.memory_budget_bytes,

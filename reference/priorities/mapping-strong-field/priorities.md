@@ -25,6 +25,8 @@ This file is the strategic control surface for strong-field quantitative closure
 
 Release-channel accounting consumes the shared residual-routing event-ledger theorem. This workstream owns the strong-field boundary conditions, label ensemble, channel candidates, and observables; the shared packet owns the general rule that any release route must close $\mathcal{L}_{E\mathbf{p}\mathbf{J}}$ without untracked loss or missing remnant state.
 
+The provisional [size dependence of spontaneous release](brainstorming.md#size-dependence-of-spontaneous-release) connects the entropy and release-channel tasks. Area-like state counting can yield an inverse-mass spectral scale conditionally. The delayed dynamics must still establish the emission weighting and outgoing power on the same family of retained histories.
+
 ## Detailed Priority Files
 
 | File | Role | Target $\mathbb{A}\mathbb{A}\mathbb{A}$ notes |

@@ -1959,6 +1959,16 @@
       "id": "surface",
       "name": "Surface",
       "path": "content/scenes/archie/surface.json"
+    },
+    {
+      "id": "archie__reading_notes",
+      "name": "Reading Notes",
+      "path": "content/scenes/archie/reading_notes.json"
+    },
+    {
+      "id": "archie__reading_notes__cosmic_lockdown",
+      "name": "What can an environment distinguish?",
+      "path": "content/scenes/archie/reading-notes/cosmic_lockdown.json"
     }
   ]
 }

@@ -362,6 +362,9 @@ Interval evaluate_cubic_velocity(
 
 const char* integration_method(
     const NativeCoupledEvolutionRequest& request) {
+  if (smooth_reception_selected(request) && request.error_bound_checking == "strict")
+    return request.surface_geometry ? "coupled_cubic_corrector_with_validated_smooth_surface_tube/v1" :
+                                      "coupled_cubic_corrector_with_validated_smooth_tube/v1";
   if (request.surface_geometry && logarithmic_equation_selected(request)) return "coupled_cubic_corrector_with_validated_logarithmic_surface_tube/v1";
   if (logarithmic_equation_selected(request)) return "coupled_cubic_corrector_with_validated_logarithmic_tube/v1";
   if (request.surface_geometry) return "coupled_cubic_corrector_with_validated_surface_tube/v1";
@@ -7015,7 +7018,7 @@ NativeAccelerationSnapshotCertificate detail::certify_retained_acceleration_snap
           .use_correlated_self_chord = request.use_correlated_self_chord,
           .use_stable_circular_residual =
               request.use_stable_circular_residual,
-          .radial_kernel = logarithmic_equation_selected(request) ? RadialKernel::logarithmic_inverse_distance : RadialKernel::canonical_inverse_square,
+          .radial_kernel = selected_sharp_radial_kernel(request),
       });
       root_rows.push_back({receiver.path_id, source.path_id, root});
       ++index;
@@ -7584,7 +7587,7 @@ NativeAtomicStepCertificate certify_native_atomic_coupled_step_impl(
       .failure_code = "",
       .correction_residual = std::nullopt,
       .correction_retry_scale = 0.0,
-      .evidence_status = request.surface_geometry ? "constrained_solution_enclosure" : logarithmic_equation_selected(request) ? "ordinary_solution_enclosure" : "executable_architecture_evidence",
+      .evidence_status = request.surface_geometry ? "constrained_solution_enclosure" : retained_publication_required(request) ? "ordinary_solution_enclosure" : "executable_architecture_evidence",
       .integration_method = integration_method(request),
       .reduction_policy = kDeterministicReductionPolicy,
       .publication_atomic = publication_atomic,
@@ -8251,7 +8254,7 @@ NativeCoupledEvolutionCertificate evolve_native_coupled_histories(
           consecutive_growth_headroom_steps,
       .halt_code = completed ? "" : halt_code,
       .evidence_status =
-          completed ? (request.surface_geometry ? "constrained_solution_enclosure" : logarithmic_equation_selected(request) ? "ordinary_solution_enclosure" : "executable_architecture_evidence") : "failed",
+          completed ? (request.surface_geometry ? "constrained_solution_enclosure" : retained_publication_required(request) ? "ordinary_solution_enclosure" : "executable_architecture_evidence") : "failed",
       .memory_budget_bytes = request.memory_budget_bytes,
       .memory_estimate_bytes = memory_estimate_bytes,
       .all_steps_atomic = all_atomic,

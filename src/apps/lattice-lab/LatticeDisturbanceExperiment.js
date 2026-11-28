@@ -1,4 +1,4 @@
-import {unconstrainedEquationSelection} from '../shared/UnconstrainedEquationSelection.js';
+import {unconstrainedEquationSelection, unconstrainedResearchEquation, usesRetainedStrictPublication} from '../shared/UnconstrainedEquationSelection.js';
 import { ERROR_BOUND_CHECKING_DEFAULT, errorBoundChecking } from '../shared/ErrorBoundChecking.js';
 import { pulsePreparation, scaledDecimal } from './LatticePulsePreparation.js';
 import { canonicalJson } from '../shared/EomExecutionIdentity.js';
@@ -12,6 +12,10 @@ const decimal = value => typeof value === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.
 // never the implicit ancient nonlinear history of the infinite theorem.
 export function createLatticeDisturbanceExperiment(settings = {}, runId = `lattice-patch-${globalThis.crypto.randomUUID()}`) {
   errorBoundChecking({ numerics: { errorBoundChecking: settings.errorBoundChecking ?? ERROR_BOUND_CHECKING_DEFAULT } });
+  const research = unconstrainedResearchEquation(settings.compositionId);
+  if (research?.pairOnly) throw new Error('This variant requires a two-path experiment in Borg.');
+  if (research && !research.strictSupported && (settings.errorBoundChecking ?? ERROR_BOUND_CHECKING_DEFAULT) !== 'none')
+    throw new Error('This variant requires Error bound checking None.');
   if (settings.preparation) return createPulseExperiment(settings, runId);
   const { side = 3, amplitude = '0.02', axis = 'x', duration = '0.01' } = settings;
   if (![2, 3, 4].includes(side) || !axes.includes(axis) || !decimal(amplitude) || Number(amplitude) < 0 || Number(amplitude) > .2 || !decimal(duration) || Number(duration) <= 0 || Number(duration) > .1) throw new Error('Choose 2–4 sites per edge, displacement 0–0.2 and duration greater than zero and at most 0.1.');
@@ -85,8 +89,8 @@ function createPulseExperiment(settings, runId) {
     model:{ ...unconstrainedEquationSelection(settings), fieldSpeed:'1', coupling:'16' },
     interval:{start:'0',end:scaledDecimal(duration,spacing)},
     paths:pulsePreparation({side,spacing,amplitude,axis,preparation}),
-    numerics:{ errorBoundChecking: settings.errorBoundChecking ?? ERROR_BOUND_CHECKING_DEFAULT, initialStep:String(spacing/100), maximumStep:String(spacing/20), minimumStep:String(spacing/262144), rootTolerance:String(spacing*.0001/refinement), accelerationTolerance:String(.000001/refinement), positionTolerance:String(spacing*.00001/refinement), velocityTolerance:String(.0001/refinement), correctionTolerance:String(.0001/refinement), continuousAdaptive:true, adaptiveGrowth:true, threadCount:4, maxStepAttempts:settings.compositionId==='logarithmic/v1'&&settings.errorBoundChecking==='strict'?(side===2?8:1):2000, maxRejectedSteps:100 },
-    resources:{memoryBytes:settings.compositionId==='logarithmic/v1'?2147483648:536870912} };
+    numerics:{ errorBoundChecking: settings.errorBoundChecking ?? ERROR_BOUND_CHECKING_DEFAULT, initialStep:String(spacing/100), maximumStep:String(spacing/20), minimumStep:String(spacing/262144), rootTolerance:String(spacing*.0001/refinement), accelerationTolerance:String(.000001/refinement), positionTolerance:String(spacing*.00001/refinement), velocityTolerance:String(.0001/refinement), correctionTolerance:String(.0001/refinement), continuousAdaptive:true, adaptiveGrowth:true, threadCount:4, maxStepAttempts:usesRetainedStrictPublication(settings.compositionId)&&(settings.errorBoundChecking??ERROR_BOUND_CHECKING_DEFAULT)==='strict'?(side===2?8:1):2000, maxRejectedSteps:100 },
+    resources:{memoryBytes:usesRetainedStrictPublication(settings.compositionId)?2147483648:536870912} };
 }
 export function compactLatticeResult(result) {
   const copy = structuredClone(result);

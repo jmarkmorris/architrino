@@ -14,6 +14,7 @@
 #include <iomanip>
 #include <limits>
 #include <mutex>
+#include <numeric>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -24,6 +25,25 @@ namespace architrino::eom {
 namespace {
 
 using ExactRational = boost::multiprecision::cpp_rational;
+using Velocity = std::array<double, 3>;
+
+// A quadratic velocity lies in the convex hull of its three Bernstein
+// control vectors. Subdivide only when the bound straddles wake speed.
+double velocity_control_bound(const Velocity& first, const Velocity& middle,
+                              const Velocity& last, unsigned depth = 0) {
+  const auto speed = [](const Velocity& v) { return std::hypot(v[0], v[1], v[2]); };
+  const double ends = std::max(speed(first), speed(last));
+  const double upper = std::max(ends, speed(middle));
+  if (upper < 1 || ends >= 1 || depth == 12 || !std::isfinite(upper)) return upper;
+  Velocity left, right, center;
+  for (std::size_t i = 0; i < 3; ++i) {
+    left[i] = std::midpoint(first[i], middle[i]);
+    right[i] = std::midpoint(middle[i], last[i]);
+    center[i] = std::midpoint(left[i], right[i]);
+  }
+  return std::max(velocity_control_bound(first, left, center, depth + 1),
+                  velocity_control_bound(center, right, last, depth + 1));
+}
 using HistoryDiagnosticCounterArray = std::array<
     HistoryDiagnosticCounters,
     static_cast<std::size_t>(HistoryDiagnosticPhase::count)>;
@@ -468,6 +488,16 @@ CubicHistorySegment::CubicHistorySegment(
     speed_square_upper += component_upper * component_upper;
   }
   nominal_speed_upper_bound_ = std::sqrt(speed_square_upper);
+  if (nominal_speed_upper_bound_ >= 1) {
+    Velocity first, middle;
+    for (std::size_t i = 0; i < 3; ++i) {
+      const auto& row = coefficient_values_[i];
+      first[i] = row[1];
+      middle[i] = row[1] + duration * row[2];
+    }
+    nominal_speed_upper_bound_ = std::min(nominal_speed_upper_bound_,
+        velocity_control_bound(first, middle, velocity_at_local_time(duration)));
+  }
 }
 
 void CubicHistorySegment::require_time(const Interval& time) const {
@@ -481,6 +511,21 @@ void CubicHistorySegment::require_time(const Interval& time) const {
            << "] tokens=[" << t_start_token_ << ',' << t_end_token_ << ']';
     throw std::out_of_range(detail.str());
   }
+}
+
+bool CubicHistorySegment::continues_same_nominal_affine(const CubicHistorySegment& next) const {
+  if (exact_decimal(t_end_token_) != exact_decimal(next.t_start_token_)) return false;
+  const ExactRational duration = exact_decimal(t_end_token_) - exact_decimal(t_start_token_);
+  for (std::size_t k = 0; k < 3; ++k) {
+    const auto& a = coefficient_tokens_[k];
+    const auto& b = next.coefficient_tokens_[k];
+    if (exact_decimal(a[2]) != 0 || exact_decimal(a[3]) != 0 ||
+        exact_decimal(b[2]) != 0 || exact_decimal(b[3]) != 0) return false;
+    const auto v = exact_decimal(a[1]);
+    if (v != exact_decimal(b[1]) || exact_decimal(a[0]) + duration*v != exact_decimal(b[0]))
+      return false;
+  }
+  return true;
 }
 
 Interval CubicHistorySegment::polynomial_interval(
@@ -518,7 +563,10 @@ std::array<double, 3> CubicHistorySegment::nominal_position(
   if (time < t_start_ || time > t_end_) {
     throw std::out_of_range("nominal history position lies outside segment");
   }
-  const double local = time - t_start_;
+  return position_at_local_time(time - t_start_);
+}
+
+std::array<double, 3> CubicHistorySegment::position_at_local_time(double local) const {
   std::array<double, 3> result{};
   for (std::size_t axis = 0; axis < 3U; ++axis) {
     const auto& row = coefficient_values_[axis];
@@ -533,12 +581,31 @@ std::array<double, 3> CubicHistorySegment::nominal_velocity(
   if (time < t_start_ || time > t_end_) {
     throw std::out_of_range("nominal history velocity lies outside segment");
   }
-  const double local = time - t_start_;
+  return velocity_at_local_time(time - t_start_);
+}
+
+std::array<double, 3> CubicHistorySegment::velocity_at_local_time(double local) const {
   std::array<double, 3> result{};
   for (std::size_t axis = 0; axis < 3U; ++axis) {
     const auto& row = coefficient_values_[axis];
     result[axis] =
         (3.0 * row[3] * local + 2.0 * row[2]) * local + row[1];
+  }
+  return result;
+}
+
+std::array<double, 3> CubicHistorySegment::nominal_acceleration(double time) const {
+  if (time < t_start_ || time > t_end_) {
+    throw std::out_of_range("nominal history acceleration lies outside segment");
+  }
+  return acceleration_at_local_time(time - t_start_);
+}
+
+std::array<double, 3> CubicHistorySegment::acceleration_at_local_time(double local) const {
+  std::array<double, 3> result{};
+  for (std::size_t axis = 0; axis < 3; ++axis) {
+    const auto& row = coefficient_values_[axis];
+    result[axis] = 2 * row[2] + 6 * row[3] * local;
   }
   return result;
 }
@@ -816,6 +883,15 @@ struct HistorySegmentSequence::Storage {
   std::size_t tail_cache_start = 0U;
   std::shared_ptr<ExactTerminalCache> exact_terminal_cache =
       std::make_shared<ExactTerminalCache>();
+  std::shared_ptr<const ExactSegmentEndpoint> terminal_endpoint(
+      const HistorySegmentSequence& sequence) const {
+    std::lock_guard lock(exact_terminal_cache->mutex);
+    if (!exact_terminal_cache->endpoint) {
+      exact_terminal_cache->endpoint = std::make_shared<const ExactSegmentEndpoint>(
+          exact_segment_endpoint(*sequence.pin(sequence.size() - 1U)));
+    }
+    return exact_terminal_cache->endpoint;
+  }
   std::size_t size = 0U;
 
   void rebuild_index() {
@@ -1108,17 +1184,14 @@ void HistorySegmentSequence::validate_append(
     throw std::out_of_range(
         "empty history segment sequence cannot validate an append");
   }
-  const auto cache = storage_->exact_terminal_cache;
-  std::shared_ptr<const ExactSegmentEndpoint> endpoint;
-  {
-    std::lock_guard lock(cache->mutex);
-    if (!cache->endpoint) {
-      cache->endpoint = std::make_shared<const ExactSegmentEndpoint>(
-          exact_segment_endpoint(*pin(size() - 1U)));
-    }
-    endpoint = cache->endpoint;
-  }
-  validate_segment_join(*endpoint, segment);
+  validate_segment_join(*storage_->terminal_endpoint(*this), segment);
+}
+
+std::array<double, 3> HistorySegmentSequence::nominal_terminal_value(bool velocity) const {
+  if (empty()) throw std::out_of_range("empty history has no terminal state");
+  const auto endpoint = storage_->terminal_endpoint(*this);
+  const auto& value = velocity ? endpoint->velocity : endpoint->position;
+  return {value[0].convert_to<double>(), value[1].convert_to<double>(), value[2].convert_to<double>()};
 }
 
 std::size_t HistorySegmentSequence::resident_segment_count() const noexcept {
@@ -1706,14 +1779,18 @@ bool RetainedHistory::covers(const Interval& time) const noexcept {
 }
 
 std::size_t RetainedHistory::segment_index_at(double time) const {
-  if (time < t_start() || time > t_end()) {
+  return segment_index_at_offset(0, time);
+}
+
+std::size_t RetainedHistory::segment_index_at_offset(double origin, double offset) const {
+  if (offset < t_start() - origin || offset > t_end() - origin) {
     throw std::out_of_range("history time lies outside retained coverage");
   }
   std::size_t lower = 0U;
   std::size_t upper = segments_.size();
   while (lower < upper) {
     const std::size_t middle = lower + (upper - lower) / 2U;
-    if (segments_.pin(middle)->t_end() <= time) {
+    if (segments_.pin(middle)->t_end() - origin <= offset) {
       lower = middle + 1U;
     } else {
       upper = middle;
@@ -1722,7 +1799,7 @@ std::size_t RetainedHistory::segment_index_at(double time) const {
   if (lower == segments_.size()) {
     return segments_.size() - 1U;
   }
-  if (segments_.pin(lower)->t_start() <= time) {
+  if (segments_.pin(lower)->t_start() - origin <= offset) {
     return lower;
   }
   throw std::out_of_range("history contains an uncovered time");
@@ -1859,11 +1936,23 @@ HistoryEndpointState RetainedHistory::endpoint_state_hull() const {
 }
 
 std::array<double, 3> RetainedHistory::nominal_position(double time) const {
-  return segments_.pin(segment_index_at(time))->nominal_position(time);
+  const auto i = segment_index_at(time);
+  const auto segment = segments_.pin(i);
+  if (i + 1U == segments_.size() && time == segment->t_end())
+    return segments_.nominal_terminal_value(false);
+  return segment->nominal_position(time);
 }
 
 std::array<double, 3> RetainedHistory::nominal_velocity(double time) const {
-  return segments_.pin(segment_index_at(time))->nominal_velocity(time);
+  const auto i = segment_index_at(time);
+  const auto segment = segments_.pin(i);
+  if (i + 1U == segments_.size() && time == segment->t_end())
+    return segments_.nominal_terminal_value(true);
+  return segment->nominal_velocity(time);
+}
+
+std::array<double, 3> RetainedHistory::nominal_acceleration(double time) const {
+  return segments_.pin(segment_index_at(time))->nominal_acceleration(time);
 }
 
 std::optional<IntervalVector>

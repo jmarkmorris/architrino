@@ -1,5 +1,6 @@
 #include "architrino/eom/EquationRegistry.hpp"
 #include "RetainedEquationEvaluation.hpp"
+#include "ResearchEquationProvider.hpp"
 #include "EquationSourceIdentity.hpp"
 #include <algorithm>
 #include "architrino/eom/SpeedDomain.hpp"
@@ -99,6 +100,10 @@ const EquationProvider& require_equation_provider(
   if (request.equation_selection && (request.equation_selection->composition_id == "canonical-surface/v1" || request.equation_selection->composition_id == "logarithmic-surface/v1"))
     return require_surface_equation_provider(request);
   if (logarithmic_equation_selected(request)) return require_logarithmic_equation_provider(request);
+  if (const auto* provider = find_research_equation_provider(request)) {
+    provider->admit(request);
+    return *provider;
+  }
   static const CanonicalEquationProvider provider;
   provider.admit(request);
   return provider;

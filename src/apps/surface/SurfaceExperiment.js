@@ -65,7 +65,9 @@ export function updateSurfaceExperiment(original,field,value) {
     }
     r.model.geometry=next;
   };
-  if(field==='equation-variant'){surfaceEquationVariant(value);r.model.compositionId=value;}
+  if(field==='equation-variant'){
+    r.model.compositionId=surfaceEquationVariant(value).id;
+  }
   else if(field==='radius'){positive();mapGeometry({...g,radius:value});}
   else if(field==='major-radius'){positive();if(g.kind!=='ring-torus')throw new Error('Major radius applies to a ring torus.');mapGeometry({...g,majorRadius:value});}
   else if(field==='shape'){

@@ -23,6 +23,7 @@ struct SharpAccelerationSensitivityRequest {
   std::span<const IntervalVector> transmitter_position_coefficients;
   std::span<const IntervalVector> transmitter_velocity_coefficients;
   RadialKernel radial_kernel = RadialKernel::canonical_inverse_square;
+  Interval weakening_length = Interval::point(0.0);
 };
 
 struct SharpAccelerationSensitivityCertificate {

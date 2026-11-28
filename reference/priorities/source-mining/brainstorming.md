@@ -6,10 +6,11 @@ This synthesis reserves space for provisional source leads that do not yet have 
 
 A lead becomes actionable only when it identifies an artifact, authority class, claim-level purpose, consumer, acquisition route, and disposition test. Accepted passes belong in the queue, source evidence belongs in focused packets, and dated outcomes belong in the mining history.
 
-## Unresolved Ideas
+## Reading Notes
 
-- None currently recorded.
+The [Reading Notes section](../../../content/markdown/aaa/archie/reading-notes.md) has one sphere under Archie and a linked list of papers. The [first note](../../../content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md) uses Christie et al.'s quadratic interaction to identify a control for interpreting a detector's response to assembly handedness. Each note can be shared directly and identifies the version of the paper under discussion. Selection and attribution follow the existing [source policy](../../../content/markdown/aaa/archie/about-architrino.md#sources-references-and-attribution).
 
+A note can raise a question that readers can check within the authors’ model. A future claim that Architrino gives a better physical account would require deriving the same observable from a sufficiently established Master Equation and identifying evidence that distinguishes the predictions. The same evidence should be capable of counting against Architrino.
 
 ## Classical Source-History Electrodynamics Comparison Packet
 

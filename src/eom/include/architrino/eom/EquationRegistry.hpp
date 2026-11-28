@@ -1,13 +1,19 @@
 #pragma once
 
 #include "architrino/eom/EquationProvider.hpp"
+#include "architrino/eom/RadialKernel.hpp"
 
 namespace architrino::eom {
 class RetainedHistory;
 
 [[nodiscard]] bool logarithmic_equation_selected(const NativeCoupledEvolutionRequest&);
+[[nodiscard]] bool smooth_reception_selected(const NativeCoupledEvolutionRequest&);
+[[nodiscard]] RadialKernel selected_sharp_radial_kernel(const NativeCoupledEvolutionRequest&);
 [[nodiscard]] bool retained_publication_required(const NativeCoupledEvolutionRequest&);
+void admit_surface_geometry_and_preparation(const NativeCoupledEvolutionRequest&);
 void admit_logarithmic_preparation(const RetainedHistory&);
+void admit_coherent_ordinary_preparation(const RetainedHistory&, RadialKernel kernel);
+void admit_direct_sharp_publication(const NativeCoupledEvolutionRequest&);
 
 struct ResolvedEquationModel {
   const std::string canonical_json;

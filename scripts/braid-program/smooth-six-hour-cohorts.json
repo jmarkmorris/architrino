@@ -1,0 +1,52 @@
+{
+  "base": [
+    {"amplitude":[0],"direction":["last"],"end":[4],"n":[3],"seed":[7],"step":[0.125,0.0625],"family":["train"]},
+    {"amplitude":[0],"direction":["last"],"end":[8],"n":[4,6,8],"seed":[7],"step":[0.125,0.0625],"family":["train"]},
+    {"amplitude":[0.04],"direction":["last"],"end":[60],"n":[3,4,6],"seed":[7],"step":[0.125,0.0625],"family":["train"]},
+    {"amplitude":[0.005],"direction":["head"],"end":[48],"n":[4,6,8],"seed":[7],"step":[0.125,0.0625],"family":["train"]},
+    {"amplitude":[0.001],"direction":["random"],"end":[48],"n":[4,6],"seed":[7],"step":[0.125,0.0625],"family":["train"]},
+    {"end":[24],"n":[3,4,5,6,8],"radius":[0.45,1.5],"seed":[1,2,3,4,5,6],"speed":[0.15,0.65],"step":[0.0625],"family":["cloud","clustered"]}
+  ],
+  "refinement": [
+    {"amplitude":[0.005],"direction":["head"],"end":[48],"n":[4,6,8],"seed":[7],"step":[0.03125,0.015625],"family":["train"]},
+    {"end":[24],"n":[4],"radius":[0.45],"seed":[1,3,6],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[4,3],"radius":[0.45,1.5],"seed":[1],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[8],"radius":[1.5,0.45],"seed":[2],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[6,8],"radius":[1.5],"seed":[2],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[6,8],"radius":[0.45],"seed":[2],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[6],"radius":[0.45,1.5],"seed":[2],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[5],"radius":[1.5,0.45],"seed":[2],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[96],"n":[4],"radius":[1.5,0.45],"seed":[3,6],"speed":[0.15],"step":[0.0625,0.03125],"family":["clustered"]},
+    {"end":[24],"n":[5],"radius":[1.5],"seed":[2],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[4,3],"radius":[1.5,0.45],"seed":[2],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[3],"radius":[0.45],"seed":[1],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[4,3],"radius":[1.5],"seed":[2],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[5],"radius":[0.45],"seed":[2],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[8,6],"radius":[0.45],"seed":[1],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[8,6],"radius":[0.45,1.5],"seed":[1],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[96],"n":[4],"radius":[1.5,0.45],"seed":[6],"speed":[0.65],"step":[0.0625,0.03125],"family":["cloud"]},
+    {"end":[24],"n":[3,4],"radius":[0.45],"seed":[2],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[4],"radius":[0.45],"seed":[3,6],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[3,4],"radius":[1.5],"seed":[1],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[5],"radius":[0.45],"seed":[1],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[5],"radius":[0.45,1.5],"seed":[1],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["clustered"]},
+    {"end":[24],"n":[6,8],"radius":[1.5],"seed":[1],"speed":[0.65,0.15],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[5],"radius":[1.5],"seed":[1],"speed":[0.15,0.65],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[3,4,5,6,8,10],"radius":[0.02],"seed":[1,2,3],"speed":[0.002],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[3,4,5,6,8,10],"radius":[0.05],"seed":[1,2,3],"speed":[0.005000000000000001],"step":[0.03125,0.015625],"family":["cloud"]},
+    {"end":[24],"n":[3,4,5,6,8,10],"radius":[0.1],"seed":[1,2,3],"speed":[0.010000000000000002],"step":[0.03125,0.015625],"family":["cloud"]}
+  ],
+  "common-drift": [
+    {"drift":[0,1.1,2],"end":[64],"n":[3,4,6],"radius":[1,3],"seed":[1,2,3,4,5,6,7,8],"speed":[0.1,0.45],"step":[0.125],"family":["cloud"]}
+  ],
+  "long-common-drift": [
+    {"drift":[1.1],"end":[256],"n":[4],"radius":[1],"seed":[8],"speed":[0.45],"step":[0.125,0.0625],"family":["cloud"]},
+    {"drift":[1.1],"end":[256],"n":[6],"radius":[1],"seed":[6,8],"speed":[0.1],"step":[0.125,0.0625],"family":["cloud"]},
+    {"drift":[1.1,2],"end":[256],"n":[6],"radius":[3],"seed":[1],"speed":[0.45],"step":[0.125,0.0625],"family":["cloud"]},
+    {"drift":[2],"end":[256],"n":[3],"radius":[1],"seed":[7],"speed":[0.1],"step":[0.125,0.0625],"family":["cloud"]},
+    {"drift":[2],"end":[256],"n":[3],"radius":[1,3],"seed":[8],"speed":[0.1],"step":[0.125,0.0625],"family":["cloud"]},
+    {"drift":[2],"end":[256],"n":[4],"radius":[1],"seed":[4],"speed":[0.45],"step":[0.125,0.0625],"family":["cloud"]},
+    {"drift":[2],"end":[256],"n":[6],"radius":[1],"seed":[4,6],"speed":[0.45],"step":[0.125,0.0625],"family":["cloud"]},
+    {"drift":[0,1.1,2],"end":[256],"n":[3,4,6],"radius":[1],"seed":[1],"speed":[0.1],"step":[0.125,0.0625],"family":["cloud"]}
+  ]
+}

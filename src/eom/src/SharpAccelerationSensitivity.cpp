@@ -38,9 +38,9 @@ certify_sharp_acceleration_sensitivity(
   result.acceleration_weight =
       request.field_speed / interval_absolute(transmitter_factor);
   const bool logarithmic = request.radial_kernel == RadialKernel::logarithmic_inverse_distance;
-  const Interval inverse_radial_power = Interval::point(1.0) /
-      (logarithmic ? interval_square(separation) : interval_square(separation) * separation);
-  const Interval inverse_radial_power_plus_two = inverse_radial_power / interval_square(separation);
+  const auto base = radial_squared_base(request.radial_kernel, separation, request.weakening_length);
+  const Interval inverse_radial_power = Interval::point(1.0) / radial_denominator(request.radial_kernel, base, separation);
+  const Interval inverse_radial_power_plus_two = inverse_radial_power / base;
   const IntervalVector radial_direction =
       scale(inverse_radial_power, request.displacement);
   result.acceleration = scale(

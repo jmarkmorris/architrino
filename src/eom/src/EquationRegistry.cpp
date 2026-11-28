@@ -1,10 +1,65 @@
 #include "architrino/eom/EquationRegistry.hpp"
 #include "architrino/eom/Checkpoint.hpp"
+#include "architrino/eom/Decimal.hpp"
 #include "EquationSourceIdentity.hpp"
+#include "ResearchEquationProvider.hpp"
 
 namespace architrino::eom {
 std::string logarithmic_capability_json();
 std::string logarithmic_surface_capability_json();
+
+bool smooth_reception_selected(const NativeCoupledEvolutionRequest& r) {
+  return r.equation_selection && (r.equation_selection->composition_id == "smooth-short-range/v1" ||
+      r.equation_selection->composition_id == "smooth-short-range-surface/v1");
+}
+
+RadialKernel selected_sharp_radial_kernel(const NativeCoupledEvolutionRequest& r) {
+  if (smooth_reception_selected(r)) return RadialKernel::smooth_short_range;
+  if (logarithmic_equation_selected(r)) return RadialKernel::logarithmic_inverse_distance;
+  return RadialKernel::canonical_inverse_square;
+}
+
+bool retained_publication_required(const NativeCoupledEvolutionRequest& r) {
+  return r.surface_geometry.has_value() || logarithmic_equation_selected(r) ||
+      (smooth_reception_selected(r) && r.error_bound_checking == "strict");
+}
+
+void admit_coherent_ordinary_preparation(const RetainedHistory& history, RadialKernel kernel) {
+  const bool smooth = kernel == RadialKernel::smooth_short_range;
+  const char* code = smooth ? "smooth_preparation_not_certified" : "logarithmic_preparation_not_certified";
+  const bool circular = history.uniform_circular_endpoint_certificate().has_value();
+  if (!circular && !smooth && history.segments().size() != 1)
+    throw EquationAdmissionError(code, "use one exact affine segment or a certified circular factory history");
+  for (const auto& segment : history.segments()) {
+    if (!circular) {
+      // RetainedHistory checks exact decimal joins of both state components.
+      // Zero error bounds make that check equality for each prepared cubic.
+      for (std::size_t k = 0; k < 3; ++k) {
+        if (equation_decimal_identity(segment.position_error_tokens()[k]) != "0" ||
+            equation_decimal_identity(segment.velocity_error_tokens()[k]) != "0")
+          throw EquationAdmissionError(code, "prepared polynomial segments require exact zero errors");
+        if (!smooth && (equation_decimal_identity(segment.coefficient_tokens()[k][2]) != "0" ||
+                        equation_decimal_identity(segment.coefficient_tokens()[k][3]) != "0"))
+          throw EquationAdmissionError(code, "logarithmic polynomial preparation requires a single exact affine segment");
+      }
+    }
+    const Interval domain(segment.t_start_interval().lower(), segment.t_end_interval().upper());
+    if (!(norm(segment.velocity_interval(domain)).upper() < 1))
+      throw EquationAdmissionError(code, "ordinary retained history requires certified speed below one");
+  }
+}
+
+void admit_direct_sharp_publication(const NativeCoupledEvolutionRequest& r) {
+  if (r.integration_method != kOrdinaryIntegrationSelection || r.chart_policy != "sharp" ||
+        !r.joint_histories.empty() || !r.joint_root_point_states.empty() ||
+        !r.adjudicated_finite_width_pairs.empty() || r.joint_state_fallback_already_applied ||
+        r.allow_pending_finite_width_exit || r.use_synchronized_multirate_publication ||
+        r.use_quarter_step_publication || r.use_certificate_cost_feedback ||
+        r.force_event_precision_escalation || r.matched_pair_enclosure_policy != "disabled" ||
+        r.validated_population_evidence || equation_decimal_identity(r.far_field_enclosure_fraction) != "0")
+    throw EquationAdmissionError("unsupported_model_combination",
+        "selected interaction requires direct ordinary sharp rows and synchronized two-half publication");
+}
 
 void require_canonical_equation_operation(const NativeCoupledEvolutionRequest& r) {
   const auto& p = require_equation_provider(r);
@@ -44,6 +99,14 @@ ResolvedEquationModel inspect_equation_model(
   const bool surface = request.surface_geometry.has_value();
   const bool logarithmic = logarithmic_equation_selected(request);
   const bool legacy = descriptor.id == "canonical/v1" && selected.speed_domain == "unrestricted";
+  DisplayEvaluationRequest display_model;
+  select_research_display_equation(request, display_model);
+  const bool causal_band = display_model.research_equation == DisplayResearchEquation::triangular_reception;
+  const bool smooth = display_model.research_equation == DisplayResearchEquation::smooth_short_range;
+  const std::string model_binding = smooth ? descriptor.id : surface
+      ? (logarithmic ? "logarithmic_surface/v1" : "master_equation_surface/v1")
+      : logarithmic ? "logarithmic-potential/v1"
+      : descriptor.id == "canonical/v1" ? "master_eom_binding/v1" : descriptor.id;
   const std::string json =
       "{\"build\":" + equation_build_identity_json() +
       ",\"compositionId\":" + equation_json_quote(descriptor.id) +
@@ -56,12 +119,15 @@ ResolvedEquationModel inspect_equation_model(
       ",\"identityScope\":\"resolved-model-bound-by-v8-with-original-preparation-and-numerics;v7-unchanged\"" +
       ",\"legacyModelFingerprint\":" +
       (legacy ? equation_json_quote(native_evolution_model_fingerprint(request)) : "null") +
-      (surface ? (logarithmic?",\"modelBindingId\":\"logarithmic_surface/v1\"":",\"modelBindingId\":\"master_equation_surface/v1\"") : logarithmic ? ",\"modelBindingId\":\"logarithmic-potential/v1\"" : ",\"modelBindingId\":\"master_eom_binding/v1\"") +
-      ",\"parameters\":{\"causalWidth\":" + number(request.causal_width) +
-      ",\"chartPolicy\":" + equation_json_quote(request.chart_policy) +
-      ",\"coreScale\":" + number(request.core_scale) +
+      ",\"modelBindingId\":" + equation_json_quote(model_binding) +
+      ",\"parameters\":{\"causalWidth\":" + number(causal_band
+          ? finite_double_token(display_model.causal_width) : smooth ? "0" : request.causal_width) +
+      ",\"chartPolicy\":" + equation_json_quote(causal_band ? "triangular_reception" : request.chart_policy) +
+      ",\"coreScale\":" + number(causal_band
+          ? finite_double_token(display_model.core_scale) : smooth ? "0" : request.core_scale) +
       ",\"coupling\":" + number(request.coupling) +
       ",\"fieldSpeed\":" + number(request.field_speed) +
+      (smooth ? ",\"weakeningLength\":" + number(request.coupling) : "") +
       (surface ? ",\"surfaceGeometry\":" + SurfaceGeometry(*request.surface_geometry).canonical_json() +
           ",\"surfaceNumerics\":{\"maximumCells\":" + std::to_string(request.surface_numerics.maximum_cells) +
           ",\"maximumDepth\":" + std::to_string(request.surface_numerics.maximum_depth) +
@@ -108,7 +174,7 @@ std::string equation_capabilities_json() {
       ",\"solutionDomain\":\"coherent-subwake-paths-and-strictly-past-partner-roots\""
       ",\"speedDomains\":[\"unrestricted\",\"inclusive\",\"strict\"],\"speedModification\":false"
       ",\"checkpoint\":\"v8-revalidated-publication\",\"wireEvolution\":\"v2\""
-      ",\"reason\":\"Full-slab root, derivative, inclusion, contraction and dense geometry gates; coherent subwake chart remains required\"}," + logarithmic_capability_json() + "," + logarithmic_surface_capability_json() + "]"
+      ",\"reason\":\"Full-slab root, derivative, inclusion, contraction and dense geometry gates; coherent subwake chart remains required\"}," + logarithmic_capability_json() + "," + logarithmic_surface_capability_json() + research_equation_capabilities_json() + "]"
       ",\"executionMethods\":[{\"method\":\"ordinary\",\"default\":true,\"requestSchema\":\"eom_evolution_request/v2\""
       ",\"responseSchema\":\"eom_evolution_response/v2\",\"checkpointSchema\":\"eom_provider_checkpoint/v8\"},"
       "{\"method\":\"canonical_validated_far_step_evolution/v1\",\"default\":false,\"optIn\":\"execution.method\""
