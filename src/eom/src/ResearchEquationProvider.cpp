@@ -1,6 +1,8 @@
 #include "ResearchEquationProvider.hpp"
+#include "RetainedEquationEvaluation.hpp"
 
 #include "EquationSourceIdentity.hpp"
+#include "architrino/eom/EquationRegistry.hpp"
 #include "architrino/eom/CoupledEvolution.hpp"
 #include "architrino/eom/SpeedDomain.hpp"
 
@@ -18,15 +20,18 @@ class ResearchProvider final : public EquationProvider {
  public:
   ResearchProvider(const char* id, const char* name, const char* anchor, Model model,
                    double width = 0, double core = 0)
-      : descriptor_{id, name, std::string(kDefinition) + "#" + anchor,
-                    detail::kResearchEquationDefinitionDigest,
-                    "ordinary-exploratory-point/v1",
-                    "Exploratory ordinary point evolution with retained-history domain checks."},
-        model_(model), width_(width), core_(core),
-        plan_{std::string(id), {
-            {"geometry", geometry_id(), "retained-history", "reception-data", {}},
-            {"interaction", id, "reception-data", "receiver-accelerations", {"geometry"}},
-        }} {}
+      : ResearchProvider(id, name, std::string(kDefinition) + "#" + anchor,
+                         detail::kResearchEquationDefinitionDigest, model, width, core, false) {}
+
+  static ResearchProvider smooth_short_range(bool surface) {
+    const std::string digest = surface
+        ? equation_identity_sha256(std::string(detail::kSmoothDefinitionDigest) + "|" + detail::kSurfaceDefinitionDigest)
+        : detail::kSmoothDefinitionDigest;
+    return ResearchProvider(surface ? "smooth-short-range-surface/v1" : "smooth-short-range/v1",
+        surface ? "Smooth short-range reception with a surface constraint" : "Smooth short-range reception",
+        "reference/priorities/master-equation-closure/equation-variants/smooth-short-range/definition.md",
+        digest, Model::smooth_short_range, 0, 0, surface);
+  }
 
   const EquationProviderDescriptor& descriptor() const noexcept override { return descriptor_; }
   const EquationPlan& plan() const override { return plan_; }
@@ -42,17 +47,37 @@ class ResearchProvider final : public EquationProvider {
   void admit(const NativeCoupledEvolutionRequest& request) const override {
     const auto& selection = *request.equation_selection;
     admit_speed_selection(selection);
-    if (selection.constraint != "none" || selection.method != "numerical" ||
-        request.surface_geometry || request.error_bound_checking != "none" ||
+    const bool strict_smooth = model_ == Model::smooth_short_range && request.error_bound_checking == "strict";
+    if (selection.constraint != (surface_ ? "surface" : "none") || selection.method != "numerical" ||
+        request.surface_geometry.has_value() != surface_ || (!strict_smooth && request.error_bound_checking != "none") ||
         request.chart_policy != "sharp") {
       throw EquationAdmissionError("unsupported_model_combination",
-          descriptor_.id + " requires unconstrained ordinary evolution with Error bound checking None.");
+          descriptor_.id + (model_ == Model::smooth_short_range ? " requires its selected geometry and ordinary sharp evolution." : " requires its selected geometry and ordinary evolution with Error bound checking None."));
     }
     require_native_ordinary_method(request, descriptor_.id.c_str());
     if (equation_decimal_identity(request.field_speed) != "1e0") {
       throw EquationAdmissionError("invalid_normalized_field_speed",
                                    "research equations require exact field_speed=1");
     }
+    if (model_ == Model::smooth_short_range) {
+      if (!(Interval::decimal_token(request.coupling).lower() > 0))
+        throw EquationAdmissionError("invalid_smooth_coupling", "Smooth short-range reception requires positive coupling.");
+      for (const auto& path : request.paths) {
+        const auto sign = equation_decimal_identity(path.charge);
+        if (sign != "1e0" && sign != "-1e0")
+          throw EquationAdmissionError("invalid_polarity", "Smooth short-range reception requires primitive polarity +1 or -1.");
+      }
+    }
+    if (strict_smooth) {
+      admit_direct_sharp_publication(request);
+      if (!surface_) {
+        for (const auto& path : request.paths) {
+          admit_coherent_ordinary_preparation(path.history, RadialKernel::smooth_short_range);
+          require_prepared_speed_domain(path.history, selection);
+        }
+      }
+    }
+    if (surface_) admit_surface_geometry_and_preparation(request);
     // Empty histories are allowed for model-only inspection.
     if (request.paths.empty()) return;
     if (pair_only() && request.paths.size() != 2) {
@@ -68,7 +93,11 @@ class ResearchProvider final : public EquationProvider {
     }
   }
 
-  NativeAccelerationSnapshotCertificate evaluate(const EquationEvaluationContext&) const override {
+  NativeAccelerationSnapshotCertificate evaluate(const EquationEvaluationContext& c) const override {
+    if (model_ == Model::smooth_short_range && c.request.error_bound_checking == "strict") {
+      admit(c.request);
+      return detail::certify_ordinary_model_snapshot(c);
+    }
     throw EquationAdmissionError("unsupported_model_combination",
                                  "this equation has no certified acceleration snapshot route");
   }
@@ -87,7 +116,10 @@ class ResearchProvider final : public EquationProvider {
            ",\"name\":" + equation_json_quote(d.name) +
            ",\"definitionDigest\":" + equation_json_quote(d.definition_digest) +
            ",\"implemented\":true,\"independentlyAccepted\":false"
-           ",\"constraint\":\"none\",\"method\":\"numerical\",\"errorBoundChecking\":[\"none\"]"
+           ",\"constraint\":" + equation_json_quote(surface_ ? "surface" : "none") +
+           (surface_ ? ",\"geometries\":[\"sphere\",\"oblate\",\"ring-torus\",\"parallel-rings\"]" : "") +
+           ",\"method\":\"numerical\",\"errorBoundChecking\":" +
+           (model_ == Model::smooth_short_range ? "[\"none\",\"strict\"]" : "[\"none\"]") +
            ",\"speedDomains\":[\"unrestricted\",\"inclusive\",\"strict\"]"
            ",\"defaultSpeedDomain\":\"unrestricted\",\"executionMethods\":[\"ordinary\"]"
            ",\"evaluationProfile\":" + equation_json_quote(d.evaluation_profile) +
@@ -97,6 +129,23 @@ class ResearchProvider final : public EquationProvider {
   }
 
  private:
+  ResearchProvider(const char* id, const char* name, const std::string& definition,
+                   const std::string& digest, Model model, double width, double core, bool surface)
+      : descriptor_{id, name, definition, digest,
+                    model == Model::smooth_short_range ? "smooth-ordinary-sharp-method-of-steps/v1" : "ordinary-exploratory-point/v1",
+                    model == Model::smooth_short_range ? "Strict validates coherent subwake histories, prior separated emissions and full-slab inclusion. None supplies exploratory point evolution." : "Exploratory ordinary point evolution with retained-history domain checks."},
+        model_(model), width_(width), core_(core), surface_(surface), plan_{id, make_stages(id)} {}
+
+  std::vector<EquationStageSpec> make_stages(const char* id) const {
+    std::vector<EquationStageSpec> stages{
+        {"geometry", geometry_id(), "retained-history", "reception-data", {}},
+        {"interaction", surface_ ? "smooth-short-range/v1" : id, "reception-data", "receiver-accelerations", {"geometry"}},
+    };
+    if (surface_) stages.push_back({"constraint", "fixed-surface-normal-support/v1",
+                                    "receiver-accelerations", "constrained-accelerations", {"interaction"}});
+    return stages;
+  }
+
   const char* geometry_id() const {
     if (instantaneous()) return "same-time-geometry/v1";
     if (model_ == Model::triangular_reception) return "causal-band-integral/v1";
@@ -106,6 +155,7 @@ class ResearchProvider final : public EquationProvider {
   const char* solution_domain() const {
     if (model_ == Model::darwin) return "two paths, speed at most 0.1 and |signed coupling| / range at most 0.05";
     if (model_ == Model::instantaneous_weber) return "two separated paths with a regular acceleration solve";
+    if (model_ == Model::smooth_short_range) return "regular strictly past self and partner roots, positive K, weakening length K in normalized units";
     if (model_ == Model::three_halves) return "separated ordinary causal roots";
     if (model_ == Model::triangular_reception) return "subwake retained histories covering the causal band, including self reception";
     return "subwake retained histories with separated, strictly past partner roots";
@@ -115,11 +165,14 @@ class ResearchProvider final : public EquationProvider {
   Model model_;
   double width_;
   double core_;
+  bool surface_;
   EquationPlan plan_;
 };
 
 const auto& providers() {
   static const std::array providers{
+      ResearchProvider::smooth_short_range(false),
+      ResearchProvider::smooth_short_range(true),
       ResearchProvider("amplitude-gradient/v1", "Amplitude gradient",
                        "6-amplitude-gradient-response-on-the-selected-regular-pair-domain",
                        Model::amplitude_gradient),

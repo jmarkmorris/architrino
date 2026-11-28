@@ -45,20 +45,28 @@ void require_subwake_history(const RetainedHistory& history) {
 IntervalVector source_acceleration(const NativeCoupledEvolutionRequest& r,
     const NativePublishedPath& source, const Interval& emission) {
   const auto& original = preparation(r, source.path_id).history;
-  const double boundary = original.t_end();
+  const auto boundary = original.segments().back().t_end_interval();
   bool covered = false; auto bound = zero_vector();
-  if (emission.lower() <= boundary) {
-    const Interval part(emission.lower(), std::min(emission.upper(), original.segments().back().t_end_interval().upper()));
-    if (logarithmic_equation_selected(r) && !original.uniform_circular_endpoint_certificate()) {
-      admit_logarithmic_preparation(original);
-      bound = zero_vector(); covered = true;
+  if (emission.lower() <= boundary.upper()) {
+    const Interval part(emission.lower(), std::min(emission.upper(), boundary.upper()));
+    if (!r.surface_geometry && !original.uniform_circular_endpoint_certificate()) {
+      // The provider admitted this exact C1 prehistory. The union of its
+      // polynomial second derivatives also bounds both sides of a C1 knot.
+      for (const auto& segment : original.segments()) {
+        const Interval domain(segment.t_start_interval().lower(), segment.t_end_interval().upper());
+        const auto overlap = domain.intersection(part);
+        if (!overlap) continue;
+        const auto value = nominal_acceleration(segment, *overlap);
+        bound = covered ? hull(bound, value) : value;
+        covered = true;
+      }
     } else {
-    const auto analytic = original.uniform_circular_analytic_state(part);
-    if (!analytic) throw EquationAdmissionError("surface_source_derivative_not_certified", "analytic source acceleration does not cover delayed emission slab");
-    bound = analytic->acceleration; covered = true;
+      const auto analytic = original.uniform_circular_analytic_state(part);
+      if (!analytic) throw EquationAdmissionError("surface_source_derivative_not_certified", "analytic source acceleration does not cover delayed emission slab");
+      bound = analytic->acceleration; covered = true;
     }
   }
-  if (emission.upper() > original.segments().back().t_end_interval().upper()) {
+  if (emission.upper() > boundary.lower()) {
     if (!source.validated_evidence) throw EquationAdmissionError("surface_source_derivative_not_certified", "evolved source has no validated acceleration carrier");
     double frontier = std::max(emission.lower(), original.segments().back().t_end_interval().lower());
     std::vector<const RetainedEvolutionEvidence*> chain;
@@ -136,11 +144,12 @@ Interaction slab_interaction(const NativeCoupledEvolutionRequest& r,
             Interval::decimal_token(preparation(r, receiver).charge) * Interval::decimal_token(preparation(r, source.path_id).charge),
         .receiver_position_coefficients = basis,
         .transmitter_position_coefficients = zeros, .transmitter_velocity_coefficients = zeros,
-        .radial_kernel = logarithmic_equation_selected(r) ? RadialKernel::logarithmic_inverse_distance : RadialKernel::canonical_inverse_square});
+        .radial_kernel = selected_sharp_radial_kernel(r),
+        .weakening_length = Interval::decimal_token(r.coupling)});
     if (!sensitivity.certified) throw EquationAdmissionError("surface_interaction_derivative_not_certified", sensitivity.failure_code);
     roots.push_back({source.path_id, source.history.provenance_fingerprint(), time, emission,
         residual(root_lo), residual(root_hi), factor,
-        emission.upper() <= preparation(r, source.path_id).history.segments().back().t_end_interval().upper()});
+        emission.upper() <= preparation(r, source.path_id).history.segments().back().t_end_interval().lower()});
     contributions.push_back(sensitivity.acceleration);
     for (std::size_t j = 0; j < 3; ++j) derivative_columns[j].push_back(sensitivity.acceleration_coefficients[j]);
   }
@@ -258,7 +267,8 @@ std::string retained_request_identity(const NativeCoupledEvolutionRequest& r) {
 std::string surface_request_identity(const NativeCoupledEvolutionRequest& r) {
   if (!r.surface_geometry) throw EquationAdmissionError("invalid_geometry", "surface definition is required");
   std::string identity = "{\"build\":" + equation_json_quote(detail::kEquationBuildDigest) +
-      (logarithmic_equation_selected(r)?",\"logarithmicDefinition\":"+equation_json_quote(equation_identity_sha256(std::string(detail::kLogarithmicSurfaceDefinitionDigest)+"|"+detail::kLogarithmicDefinitionDigest+"|"+detail::kSurfaceDefinitionDigest)):",\"canonicalDefinition\":"+equation_json_quote(detail::kCanonicalDefinitionDigest)) +
+      (r.equation_selection->composition_id == "smooth-short-range-surface/v1" ? ",\"smoothDefinition\":" + equation_json_quote(detail::kSmoothDefinitionDigest) :
+       logarithmic_equation_selected(r)?",\"logarithmicDefinition\":"+equation_json_quote(equation_identity_sha256(std::string(detail::kLogarithmicSurfaceDefinitionDigest)+"|"+detail::kLogarithmicDefinitionDigest+"|"+detail::kSurfaceDefinitionDigest)):",\"canonicalDefinition\":"+equation_json_quote(detail::kCanonicalDefinitionDigest)) +
       ",\"composition\":"+equation_json_quote(r.equation_selection->composition_id)+",\"coupling\":" + equation_json_quote(equation_decimal_identity(r.coupling)) +
       ",\"fieldSpeed\":" + equation_json_quote(equation_decimal_identity(r.field_speed)) +
       ",\"geometry\":" + SurfaceGeometry(*r.surface_geometry).canonical_json() + ",\"paths\":[";
@@ -313,7 +323,7 @@ RetainedPublicationCertificate certify_retained_publication(const NativeCoupledE
       HistoryEndpointState state = old.history.endpoint_state_hull();
       if (!old.validated_evidence) {
         if (shape) admit_surface_preparation(*shape, old.history);
-        else admit_logarithmic_preparation(old.history);
+        else admit_coherent_ordinary_preparation(old.history, selected_sharp_radial_kernel(r));
         if (old.history.uniform_circular_endpoint_certificate()) {
           const auto analytic = old.history.uniform_circular_analytic_state(Interval::decimal_token(start_time));
           if (!analytic) throw EquationAdmissionError("surface_preparation_not_certified", "initial analytic state is unavailable");
@@ -343,8 +353,8 @@ RetainedPublicationCertificate certify_retained_publication(const NativeCoupledE
     result.certified = true;
   } catch (const EquationAdmissionError& error) {
     result.failure_code = error.code();
-    if (!r.surface_geometry && logarithmic_equation_selected(r) && result.failure_code.starts_with("surface_"))
-      result.failure_code.replace(0, 8, "logarithmic_");
+    if (!r.surface_geometry && result.failure_code.starts_with("surface_"))
+      result.failure_code.replace(0, 8, smooth_reception_selected(r) ? "smooth_" : "logarithmic_");
     result.histories.clear(); result.solutions.clear();
   }
   return result;

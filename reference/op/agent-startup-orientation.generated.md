@@ -78,7 +78,7 @@ A changed hash means a startup source was edited after the last regeneration. It
 | Source | Lines | SHA-256 |
 | --- | ---: | --- |
 | AGENTS.md | 170 | `77640341a6391648` |
-| README.md | 220 | `d4d70d3ce6813fe6` |
+| README.md | 251 | `df8b3e0f52245759` |
 | [.githooks/pre-commit](../../.githooks/pre-commit) | 24 | `ea8da8bb87d4206f` |
 | [.githooks/pre-push](../../.githooks/pre-push) | 38 | `3666ac9286628a8e` |
 | [scripts/check-content-integrity.mjs](../../scripts/check-content-integrity.mjs) | 111 | `cb6eccb992abdf30` |
@@ -102,7 +102,7 @@ A changed hash means a startup source was edited after the last regeneration. It
 | [reference/office-of-research/cto/prompts/review-closure-verifier.md](../office-of-research/cto/prompts/review-closure-verifier.md) | 56 | `ba7d1c22cc9857ec` |
 | [reference/office-of-research/cto/prompts/core-geometry-theorem-reviewer.md](../office-of-research/cto/prompts/core-geometry-theorem-reviewer.md) | 52 | `27a2322538682261` |
 | [reference/office-of-research/cto/prompts/priority-lane-resume.md](../office-of-research/cto/prompts/priority-lane-resume.md) | 61 | `a94d1c0f61b9db95` |
-| [content/markdown/aaa/archie/about-architrino.md](../../content/markdown/aaa/archie/about-architrino.md) | 79 | `bab0a2cbe3a73eab` |
+| [content/markdown/aaa/archie/about-architrino.md](../../content/markdown/aaa/archie/about-architrino.md) | 81 | `e2bff454fee1ed96` |
 | [content/markdown/aaa/archie/academic-style-guide.md](../../content/markdown/aaa/archie/academic-style-guide.md) | 518 | `d2a048e3902023dd` |
 | [content/markdown/aaa/archie/mathematics-style-guide.md](../../content/markdown/aaa/archie/mathematics-style-guide.md) | 368 | `b467b09a2793d2bf` |
 | [content/markdown/aaa/archie/mathematics-terminology.md](../../content/markdown/aaa/archie/mathematics-terminology.md) | 152 | `29fa65e516f1c014` |

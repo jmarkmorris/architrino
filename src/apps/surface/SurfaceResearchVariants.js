@@ -3,6 +3,7 @@
 export const SURFACE_RESEARCH_VARIANTS=Object.freeze([
  ['Canonical','Implemented','../master-equation-closure/equation-variants/manuscript.md#2-canonical-master-equation'],
  ['Logarithmic','Implemented','../master-equation-closure/equation-variants/manuscript.md#3-logarithmic-response'],
+ ['Smooth short-range reception','Implemented · bounded Strict and exploratory evolution','../master-equation-closure/equation-variants/smooth-short-range/definition.md'],
  ['Amplitude gradient','Exploratory unconstrained runs in Borg','../master-equation-closure/equation-variants/manuscript.md#6-amplitude-gradient-response-on-the-selected-regular-pair-domain'],
  ['Maxwell-shaped transmitter response','Exploratory unconstrained runs in Borg','../master-equation-closure/equation-variants/manuscript.md#7-complete-maxwell-shaped-transmitter-response'],
  ['Maxwell-shaped receiver response','Exploratory unconstrained runs in Borg','../master-equation-closure/equation-variants/manuscript.md#8-complete-maxwell-shaped-receiver-response'],
@@ -17,8 +18,8 @@ export const SURFACE_RESEARCH_VARIANTS=Object.freeze([
 ]);
 export function renderSurfaceResearchVariants(select,host){
  const group=document.createElement('optgroup');group.label='Studied forms without a Surface EOM provider';
- for(const [name,status] of SURFACE_RESEARCH_VARIANTS.slice(2)){const option=document.createElement('option');option.disabled=true;option.textContent=`${name} · ${status}`;group.append(option);}select.append(group);
- const p=document.createElement('p');p.textContent='13 named studied response forms are listed here, including the baseline, separate instantaneous/delayed Weber forms, and the linear side comparison. Only two have Surface EOM providers. Speed regimes are counted separately. The exploratory Borg variants are listed here alongside the Surface options.';host.append(p);
+ for(const [name,status] of SURFACE_RESEARCH_VARIANTS.filter(([,status])=>!status.startsWith('Implemented'))){const option=document.createElement('option');option.disabled=true;option.textContent=`${name} · ${status}`;group.append(option);}select.append(group);
+ const p=document.createElement('p');p.textContent='The equation menu offers forms implemented for Surface. Additional studied forms and their availability are listed below.';host.append(p);
  for(const [name,status,path] of SURFACE_RESEARCH_VARIANTS){const row=document.createElement('p'),a=document.createElement('a');a.textContent=name;a.href='reference/priorities/app-surface/'+path;row.append(a,document.createTextNode(' · '+status));host.append(row);}
  const extra=document.createElement('p');extra.textContent='Transported wake state remains a proposal with unspecified constitutive maps. Projected ceiling responses and terminal-coincidence rules are additional studied boundary specifications; the speed menu here supplies domain/halt policies, not those responses.';host.append(extra);
 }

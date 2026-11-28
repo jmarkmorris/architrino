@@ -6,6 +6,7 @@ The [canonical Master Equation](../../../../content/markdown/aaa/dynamics/master
 
 | Equation choice | Shared definition | Research boundary |
 | --- | --- | --- |
+| Smooth short-range reception | [Equation, scale and discriminating predictions](smooth-short-range/definition.md) | Official research variant retained on 2026-11-23 after the investigation of linear breathers and naturally supported surface geometries. The spatial factor is identical on self and partner hits, with $\ell=K/c_f^2$, no reception width, no speed ceiling and no imposed event update. The [flight research record](../analysis/smooth-reception-flight-2026-11-23.md) owns the scope and evidence. |
 | Canonical Master Equation | [Canonical form](../../../../content/markdown/aaa/dynamics/master-equation.md#the-master-equation-canonical-form) | Default baseline; variations must be named explicitly |
 | Field-speed ceiling | [Definition and general results](field-speed-ceiling/definition.md) | Distinguish strict and inclusive speed domains, self response and any explicitly selected boundary response |
 | Logarithmic potential | [Equation before and after replacement](logarithmic-potential/manuscript.md#master-equation-before-and-after-a-logarithmic-replacement) | Inverse-distance reception candidate with its specified causal geometry and transmitter weighting |

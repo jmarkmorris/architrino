@@ -6,6 +6,9 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { createEomV2Service } from '../../dev/EomV2Service.mjs';
 import { createEomV2HttpClient } from '../../../src/apps/shared/EomV2HttpClient.js';
+import { createSurfaceExperiment, updateSurfaceExperiment } from '../../../src/apps/surface/SurfaceExperiment.js';
+import { DEFAULT_SURFACE_INITIAL_CONDITIONS, editSurfaceInitialConditions } from '../../../src/apps/surface/SurfaceInitialConditions.js';
+import { validateSurfaceRecord, validateSurfaceRequest } from '../../../src/apps/surface/SurfaceRecord.js';
 import { createLatticeDisturbanceExperiment } from '../../../src/apps/lattice-lab/LatticeDisturbanceExperiment.js';
 import { unconstrainedEquationSelection } from '../../../src/apps/shared/UnconstrainedEquationSelection.js';
 
@@ -82,6 +85,7 @@ const controls = new Map([
     path('a', '1', [[40, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], '-1'),
     stationary('b', 0, '-1'),
   ]]],
+  ['smooth-short-range/v1', [-2 / (5 * Math.sqrt(5)), pair]],
   ['radial-three-halves/v1', [-1 / (2 * Math.sqrt(2)), pair]],
 ]);
 for (const width of [16, 32]) for (const core of [32, 64]) {
@@ -94,7 +98,7 @@ assert.equal(offered.length, controls.size);
 const borgMarkup = readFileSync(new URL('../../../borg.html', import.meta.url), 'utf8');
 const latticeMarkup = readFileSync(new URL('../../../lattice-lab.html', import.meta.url), 'utf8');
 for (const { id, errorBoundChecking, preparation } of offered) {
-  assert.deepEqual(errorBoundChecking, ['none']);
+  assert.deepEqual(errorBoundChecking, id==='smooth-short-range/v1' ? ['none','strict'] : ['none']);
   assert.ok(borgMarkup.includes(`<option value="${id}">`));
   assert.equal(latticeMarkup.includes(`<option value="${id}">`), preparation !== 'two-path');
   const [expected, paths] = controls.get(id);
@@ -121,12 +125,232 @@ for (const { id, errorBoundChecking, preparation } of offered) {
   const strict = execute('inspect', {
     ...request, numerics: { ...request.numerics, errorBoundChecking: 'strict' },
   });
-  assert.equal(strict.code, 'unsupported_model_combination');
+  if (id==='smooth-short-range/v1') assert.equal(strict.resolvedModel.compositionId,id);
+  else assert.equal(strict.code, 'unsupported_model_combination');
 }
-console.log('All eleven stationary closed-form controls, v8 split resumes and Strict refusals passed.');
+console.log('Stationary closed forms, v8 split resumes and composition-specific Strict admission passed.');
 
 // Root weights below are 1/(|D| R^(3/2)), with direction fixed by each hit.
 const xPath = (id, charge, row, start) => path(id, charge, [row, [0,0,0,0], [0,0,0,0]], start);
+
+// At reception the speed is 1+1/2048. The mean speed on a self chord
+// of age d is 1+1/2048-d/2, so the only positive hit has age 1/1024
+// and transmitter factor 1/2048. Its unit-coupling acceleration is 2^31.
+const youngSelf = requestFor('canonical/v1', [
+  xPath('member', '1', [0, 2041/2048, 0.5, 0], '-0.00390625'),
+]);
+youngSelf.interval.end = '0.000001';
+youngSelf.numerics = {
+  errorBoundChecking: 'none', rootTolerance: '0.001',
+  initialStep: youngSelf.interval.end, maximumStep: youngSelf.interval.end,
+  minimumStep: youngSelf.interval.end, maxStepAttempts: 1,
+};
+const unresolvedSelf = execute('evolve', youngSelf);
+assert.equal(unresolvedSelf.status, 'halted');
+assert.equal(unresolvedSelf.halt.code, 'display_root_isolation_unresolved');
+assert.equal(unresolvedSelf.acceptedStepCount, 0);
+assert.equal(unresolvedSelf.acceptedCoverage.end, '0');
+
+const fineSelfRequest = {
+  ...youngSelf, numerics: { ...youngSelf.numerics, rootTolerance: '1e-14' },
+};
+const translatedSelf = structuredClone(fineSelfRequest);
+translatedSelf.paths[0].history.segments[0].coefficients[0][0] = String(2**40);
+const joinedSelf = structuredClone(fineSelfRequest);
+const beforeHit = joinedSelf.paths[0].history.segments[0];
+const afterHit = structuredClone(beforeHit);
+const joinLocalTime = 3/1024;
+beforeHit.end = afterHit.start = String(-1/1024);
+afterHit.coefficients[0][0] = String(joinLocalTime * (2041/2048 + joinLocalTime/2));
+afterHit.coefficients[0][1] = String(2041/2048 + joinLocalTime);
+joinedSelf.paths[0].history.segments.push(afterHit);
+for (const request of [fineSelfRequest, translatedSelf, joinedSelf]) {
+  const result = execute('evolve', request);
+  assert.equal(result.status, 'completed');
+  assert.deepEqual(acceleration(result, 'member'), [2**31, 0, 0]);
+}
+
+// Constant motion above wake speed has no strictly past hit. At exactly
+// wake speed every positive age is a hit and the ordinary row is undefined.
+const affineSelf = speed => execute('evolve', {
+  ...youngSelf, paths: [xPath('member', '1', [0, speed, 0, 0], '-0.00390625')],
+});
+const noSelfHit = affineSelf(2);
+assert.equal(noSelfHit.status, 'completed');
+assert.deepEqual(acceleration(noSelfHit, 'member'), [0, 0, 0]);
+const coincidentSpeeds = affineSelf(1);
+assert.equal(coincidentSpeeds.status, 'halted');
+assert.equal(coincidentSpeeds.acceptedStepCount, 0);
+console.log('Canonical short-delay self-hit, unresolved endpoint and affine controls passed.');
+
+const smooth = 'smooth-short-range/v1';
+// The exact affine endpoint is 1/8 even though binary64 evaluation of
+// the two large terms individually loses that displacement.
+const longAffine = path('coaster', '1', [
+  ['-4503599627370495.875', '0.5', '0', '0'], [0, 0, 0, 0], [0, 0, 0, 0],
+], '-9007199254740992');
+const ballistic = evolve(requestFor(smooth, [longAffine]));
+close(ballistic.publishedExtensions[0].segments[0].coefficients[0].map(Number),
+  [0.125, 0.5, 0, 0], 0);
+const smoothSurface = 'smooth-short-range-surface/v1';
+const smoothStatic = evolve(requestFor(smooth, pair, '2'));
+assert.equal(Number(smoothStatic.resolvedModel.parameters.weakeningLength), 2);
+assert.equal(Number(smoothStatic.resolvedModel.parameters.causalWidth), 0);
+assert.equal(Number(smoothStatic.resolvedModel.parameters.coreScale), 0);
+close(acceleration(smoothStatic, 'a'), [-1 / (4 * Math.sqrt(2)), 0, 0]);
+for (const k of ['0', '-1']) assert.equal(execute('inspect', requestFor(smooth, pair, k)).code, 'invalid_smooth_coupling');
+assert.equal(execute('inspect', requestFor(smooth, [stationary('a', 1, '2')])).code, 'invalid_polarity');
+
+// The short self chord above has range 1/1024 and inverse transmitter factor 2048.
+// At a crossing the partner at the same point sees the identical positive-age hit.
+const smoothSelf = structuredClone(fineSelfRequest);
+smoothSelf.model.compositionId = smooth;
+const selfExpected = 2 / (1 + 2**-20)**1.5;
+close(acceleration(evolve(smoothSelf), 'member'), [selfExpected, 0, 0]);
+const crossing = structuredClone(smoothSelf);
+const t = 1/256;
+crossing.paths.push(stationary('other', t*(2041/2048+t/2), '-1'));
+const crossed = evolve(crossing);
+close(acceleration(crossed, 'other'), [-selfExpected, 0, 0]);
+close(acceleration(crossed, 'member'), [selfExpected, 0, 0]);
+
+// Two affine paths at speed 2. Only the trailer receives, at ages D and D/3.
+// The closed relative equation changes sign at the independently derived gap.
+const equilibrium = Math.sqrt(3**(2/3) * (1 + 3**(2/3)));
+for (const gap of [1, equilibrium, 4]) {
+  const request = requestFor(smooth, [
+    xPath('leader', '1', [-16,2,0,0], '-8'),
+    xPath('trailer', '-1', [-16-gap,2,0,0], '-8'),
+  ]);
+  request.numerics.rootTolerance = '1e-12';
+  const result = evolve(request);
+  const gapAcceleration = gap*((1+gap*gap)**-1.5 - 3*(9+gap*gap)**-1.5);
+  close(acceleration(result, 'leader'), [0,0,0]);
+  close(acceleration(result, 'trailer'), [-gapAcceleration,0,0]);
+}
+
+// At the inner turning gap of the independently integrated axial orbit,
+// the next positive-to-negative gap velocity marks the outer turn and
+// the subsequent negative-to-positive crossing completes a full cycle.
+const turningGap = 1.6431157622;
+const quadraturePeriod = 27.4770176592;
+let previousError = Infinity;
+for (const step of [0.125, 0.0625, 0.03125]) {
+  const request = requestFor(smooth, [
+    xPath('leader', '1', [-16,2,0,0], '-8'),
+    xPath('trailer', '-1', [-16-turningGap,2,0,0], '-8'),
+  ]);
+  request.interval.end = '29';
+  request.numerics.initialStep = request.numerics.maximumStep = String(step);
+  request.numerics.rootTolerance = '1e-11';
+  const result = evolve(request);
+  const [leader, trailer] = result.publishedExtensions.map(path => path.segments);
+  const innerReturns = [];
+  for (const [i, segment] of leader.entries()) {
+    // The free ordinary point step has constant acceleration on each published segment.
+    const a = segment.coefficients[0].map(Number), b = trailer[i].coefficients[0].map(Number);
+    assert.equal(a[3], 0);
+    assert.equal(b[3], 0);
+    const velocity = a[1] - b[1], slope = 2*(a[2] - b[2]);
+    const duration = Number(segment.end) - Number(segment.start);
+    if (velocity < 0 && velocity + duration*slope >= 0)
+      innerReturns.push(Number(segment.start) - velocity/slope);
+  }
+  assert.equal(innerReturns.length, 1);
+  const error = Math.abs(innerReturns[0] - quadraturePeriod);
+  assert.ok(error < previousError && error < 1.7*step);
+  previousError = error;
+  console.log('Smooth translating pair: step', step, 'return time', innerReturns[0]);
+}
+
+// The unique initial emission is s=-1/2 on x(s)=7/16+(s+1)^2/4.
+// The leftward chord has length 1/2, transmitter speed 1/4 and Jacobian 5/4.
+const curvedSource = xPath('b', '-1', [7/16, 0, 1/4, 0], '-1');
+const constantPast = stationary('b', 7/16, '-1').history.segments[0];
+constantPast.end = '-1';
+curvedSource.history.segments.unshift(constantPast);
+const curved = requestFor(smooth, [stationary('a', 0), curvedSource]);
+curved.resources = { memoryBytes: 1073741824 };
+curved.numerics = { ...curved.numerics, errorBoundChecking: 'strict',
+  minimumStep: '.000001', rootTolerance: '1e-9', accelerationTolerance: '.01',
+  positionTolerance: '.00001', velocityTolerance: '.0001', maxStepAttempts: 64 };
+const strictCurved = execute('evolve', curved);
+assert.equal(strictCurved.status, 'completed', JSON.stringify(strictCurved.halt ?? strictCurved));
+const [curveLo, curveHi] = strictCurved.ledgers.ordinarySolutions
+  .find(row => row.pathId === 'a').accelerationBound[0].map(Number);
+const atRelease = .5 / (Math.pow(1.25, 1.5) * 1.25);
+assert.ok(curveLo < atRelease && atRelease < curveHi && curveHi < 1);
+const uncertain = structuredClone(curved);
+uncertain.paths[1].history.segments[1].positionErrors[0] = '.00001';
+const refused = execute('evolve', uncertain);
+assert.equal(refused.code ?? refused.halt?.code, 'smooth_preparation_not_certified');
+
+const strictLatitude=updateSurfaceExperiment(createSurfaceExperiment({errorBoundChecking:'strict',population:2,duration:lowStep,step:lowStep}), 'equation-variant', smoothSurface);
+const latitudeResult=execute('evolve',validateSurfaceRequest(strictLatitude));
+assert.equal(latitudeResult.status,'completed',JSON.stringify(latitudeResult.halt??latitudeResult));
+assert.equal(latitudeResult.evidence.numericalAcceptance,'constrained_solution_enclosure');
+assert.ok(latitudeResult.ledgers.surfaceSolutions.every(row=>row.certified));
+// At release each of these antipodal moving latitude histories has one past
+// partner. Solve the emission directly from its analytic circle, including the
+// transmitter Jacobian. K=0.1 at radius 0.1 distinguishes the radial kernels.
+const movingLatitude=createSurfaceExperiment({compositionId:smoothSurface,errorBoundChecking:'strict',
+    population:2,duration:'0.0001',step:'0.0001',radius:'0.1',speed:'0.01',coupling:'0.1'});
+const movingResult=execute('evolve',movingLatitude);
+assert.equal(movingResult.status,'completed');
+const sourcePhase=Number(movingLatitude.paths[1].history.phase);
+const rayAt=age=>{
+  const angle=sourcePhase-0.1*age;
+  return {r:[0.1*(1-Math.cos(angle)),-0.1*Math.sin(angle),0],v:[-0.01*Math.sin(angle),0.01*Math.cos(angle),0]};
+};
+let earlier=0,later=.25;
+for(let i=0;i<50;i++){
+  const age=(earlier+later)/2;
+  if(age<Math.hypot(...rayAt(age).r))earlier=age;else later=age;
+}
+const age=(earlier+later)/2,{r:chord,v:sourceV}=rayAt(age);
+const jacobian=1-chord.reduce((sum,value,i)=>sum+value*sourceV[i],0)/age;
+const expected=chord.map(value=>-.1*value/(Math.pow(age*age+.01,1.5)*jacobian));
+const firstMoving=movingResult.surfaceDiagnostics.find(row=>row.pathId==='p0');
+for(const [field,vector] of Object.entries({netInteraction:expected,tangentInteraction:[0,expected[1],0],
+    support:[-0.001-expected[0],0,0]})){
+  for(const [axis,val] of vector.entries()){
+    const [lo,hi]=firstMoving[field][axis].map(Number);
+    assert.ok(lo-1e-13<=val && val<=hi+1e-13,`${field}[${axis}]: ${val} outside [${lo},${hi}]`);
+  }
+}
+const sphereRequest = updateSurfaceExperiment(createSurfaceExperiment({ errorBoundChecking: 'none' }),
+    'equation-variant', smoothSurface);
+assert.equal(sphereRequest.numerics.errorBoundChecking, 'none');
+sphereRequest.model.geometry.radius = '1';
+sphereRequest.model.coupling = '1';
+sphereRequest.interval.end = sphereRequest.numerics.initialStep = sphereRequest.numerics.maximumStep = lowStep;
+sphereRequest.paths = [stationary('a', 1), path('b', '1', [[0,0,0,0],[1,0,0,0],[0,0,0,0]])];
+validateSurfaceRequest(sphereRequest);
+const sphere = evolve(sphereRequest);
+const witness = 1/(3*Math.sqrt(3));
+const first = sphere.surfaceDiagnostics.find(row => row.pathId === 'a');
+for (const [key, expected] of Object.entries({
+  netInteraction: [witness,-witness,0], tangentInteraction: [0,-witness,0], support: [-witness,0,0],
+})) {
+  for (const endpoint of [0,1]) close(first[key].map(bounds=>Number(bounds[endpoint])), expected);
+}
+const sphereResume = execute('resume', sphereRequest, { checkpoint: sphere.checkpoint.data, endTime: '0.002' });
+assert.equal(sphereResume.status, 'completed');
+assert.equal(sphere.modelDigest, sphereResume.modelDigest);
+validateSurfaceRecord({schema:'surface_playback_record/v1', request:sphereRequest, results:[sphere,sphereResume]});
+const seedSurface = createSurfaceExperiment({compositionId:smoothSurface, population:2, duration:lowStep, step:lowStep});
+for (const kind of ['oblate','ring-torus','parallel-rings']) {
+  const {request} = editSurfaceInitialConditions(seedSurface, DEFAULT_SURFACE_INITIAL_CONDITIONS, 'shape', kind);
+  const result = evolve(validateSurfaceRequest(request));
+  assert.equal(result.resolvedModel.parameters.surfaceGeometry.kind, kind);
+  assert.equal(result.surfaceDiagnostics.length, 2);
+}
+const strictSphere = structuredClone(sphereRequest);
+strictSphere.numerics.errorBoundChecking = 'strict';
+assert.throws(()=>validateSurfaceRequest(strictSphere), /latitude circles/);
+assert.equal(execute('inspect', strictSphere).code,'surface_preparation_not_certified');
+console.log('Smooth short-range coupling, self/crossing, translating equilibrium and projected sphere controls passed.');
+
 const atOrigin = stationary('a', 0);
 const cubicSource = xPath('b', '1', [3.4, 0.1, -0.6, 0.1], '-4');
 const threeRoots = evolve(requestFor('radial-three-halves/v1', [atOrigin, cubicSource]));
@@ -136,6 +360,7 @@ const twoCrossings = xPath('b', '1', [4.75,-1.625,0.125,0], '-4');
 close(acceleration(evolve(requestFor('radial-three-halves/v1', [atOrigin, twoCrossings])), 'a'),
       [-8 - 8/2**1.5, 0, 0]);
 const tangent = xPath('b', '1', [4.78125,-1.625,0.125,0], '-4');
+assert.equal(execute('evolve', requestFor(smooth, [atOrigin,tangent])).halt.code, 'display_singular_chart');
 assert.equal(execute('evolve', requestFor('radial-three-halves/v1', [atOrigin, tangent])).halt.code,
              'display_singular_chart');
 for (const start of [-3, -4]) {
@@ -258,6 +483,28 @@ try {
   const client = createEomV2HttpClient({ endpoint });
   const choices = await client.modelOptions({ errorBoundChecking: 'none' });
   assert.equal(choices.filter(choice => controls.has(choice.id)).length, controls.size);
+  const surfaces = await client.modelOptions({ constraint:'surface', errorBoundChecking:'none' });
+  assert.ok(surfaces.some(choice=>choice.id===smoothSurface));
+  const smoothLattice = createLatticeDisturbanceExperiment({
+    compositionId:smooth, preparation:'pulse', side:2, spacing:16, duration:'0.01', errorBoundChecking:'none',
+  }, 'lattice-patch-smooth');
+  const smoothStream = await client.evolveStreamRecord(smoothLattice);
+  assert.equal(smoothStream.status, 'completed');
+  assert.equal(smoothStream.resolvedModel.compositionId, smooth);
+  assert.equal(smoothStream.publishedExtensions.length, 8);
+  const strictRecord=await client.evolveStreamRecord(strictLatitude);
+  validateSurfaceRecord({schema:'surface_playback_record/v1',request:strictLatitude,results:[strictRecord]});
+  for (const preparation of ['held', 'pulse']) {
+    const strictLattice = createLatticeDisturbanceExperiment({
+      compositionId: smooth, preparation, side: 2, spacing: 16,
+      duration: '.01', errorBoundChecking: 'strict',
+    }, 'lattice-patch-smooth-strict-' + preparation);
+    const result = await client.evolveStreamRecord(strictLattice);
+    assert.equal(result.status, 'completed', JSON.stringify(result.halt));
+    const accepted = result.record.acceptedOrdinary;
+    assert.equal(accepted.certifiedCount, accepted.certificateCount);
+    assert.ok(accepted.certifiedCount >= 8);
+  }
   let events = 0;
   const result = await client.evolveStreamRecord(lattice, { onPaths: () => { ++events; } });
   assert.equal(result.status, 'completed');
@@ -269,4 +516,4 @@ try {
   if (server.listening) await new Promise(done => server.close(done));
   rmSync(checkpointRoot, { recursive: true });
 }
-console.log('Browser transport discovered all eleven profiles and streamed a Maxwell E+M lattice run.');
+console.log('Browser transport discovered all unconstrained research profiles and streamed a Maxwell E+M lattice run.');

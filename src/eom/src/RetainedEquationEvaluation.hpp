@@ -2,7 +2,11 @@
 
 #include "architrino/eom/CoupledEvolution.hpp"
 
+#include "architrino/eom/EquationProvider.hpp"
+
 namespace architrino::eom::detail {
+
+[[nodiscard]] NativeAccelerationSnapshotCertificate certify_ordinary_model_snapshot(const EquationEvaluationContext&);
 
 // Private implementation seam. Public model-bound APIs perform admission.
 [[nodiscard]] NativeAccelerationSnapshotCertificate

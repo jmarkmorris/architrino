@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "0.1",
+  "scene": {
+    "id": "archie__reading_notes__cosmic_lockdown",
+    "title": "What can an environment distinguish?",
+    "type": "Scene-Markdown-View",
+    "units": "relative",
+    "layout": { "type": "static" },
+    "source": {
+      "type": "markdown",
+      "path": "content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md"
+    },
+    "view": { "columns": 1, "autoOpen": true }
+  },
+  "objects": []
+}

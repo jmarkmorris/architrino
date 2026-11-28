@@ -239,7 +239,7 @@ $$
 
 [View →](../../../../equation-mapping.html#corpus-equation-c15fe92f2b57d467)
 
-The principal self branch therefore has a non-integrable coincident-birth warning in the current analytic control. Any candidate maximum-curvature balance must route that transition through a finite accepted singular-event treatment before appealing to higher-winding smoothing.
+The principal self branch therefore has a non-integrable coincident-birth warning in the current analytic control. A formation history that crosses this boundary needs a finite continuation through the event. An all-time circle above wake speed can have ordinary self-hits at every phase without crossing the boundary.
 
 ## Self-Hit: Definition and Diagnostics
 
@@ -277,11 +277,11 @@ In the circular benchmark, the principal self-hit branch ($m=0$) becomes availab
 
 ## Maximum-Curvature Binary — Circular
 
-Receiver-side validity notice. The circular MCB branch topology, root labels, transmitter-side Jacobian formulas, and canonical acceleration components use $W^{\mathrm{acc}}=c_f/\lvert D_t\rvert$. The algebraic root-ledger result below is therefore a Master EOM measurement on the unregularized circular simple-root chart. Stability, finite-event continuation, action records, and retained-history claims remain outside that measurement.
+The circular acceleration components use the transmitter-side weight $W^{\mathrm{acc}}=c_f/\lvert D_t\rvert$. On the unregularized circular chart, a numerical scan locates balance points, and a separate interval proof establishes an exact periodic history at the first listed speed.
 
 Once self-hit turns on, the natural question is whether the dynamics converge to a limiting curvature. The candidate limit is called the **maximum-curvature binary (MCB)**. This section collects the circular two-body self-hit analysis, including delay geometry, acceleration components, and the criteria a later stability calculation must satisfy. It does not establish an MCB attractor.
 
-MCB stability claims rely on a well-posed regularized state-dependent delay system. The finite-width parameter $\eta>0$ is held fixed in such a calculation; any $\eta\to0$ statement lies outside its scope unless a weak-limit argument is supplied. The formal state-space framework appears in **State Space and Well-Posedness of the Two-Body Delay System**.
+For a proposed MCB in a finite-width wake model, stability analysis requires a well-posed state-dependent delay system at fixed width $\eta>0$. Extending that analysis to $\eta\to0$ requires a separate limit argument. The formal state-space framework appears in **State Space and Well-Posedness of the Two-Body Delay System**. The instability result for the exact circle instead follows directly on its ordinary-root chart under the unchanged equation.
 
 The section characterizes a circular, constant-speed, constant-radius ansatz for two opposite-polarity architrinos and asks where curvature $1/R$ is maximized. It uses normalized wake-speed units with $c_f=1$ and the canonical delayed per-hit law with radial line of action and transmitter-side acceleration weight.
 
@@ -710,7 +710,7 @@ and is the continuation of the principal self root above $s=\pi/2$. At the share
 
 The root equations and positive principal-partner term supply this sign proof. A negative root contribution or a zero complete tangential sum on this same domain would falsify it. Energy exported through the boundary cannot change that kinematic requirement without a corresponding acceleration in the EOM.
 
-Above $\pi/2$, signed tangential cancellation becomes possible but is not automatic. A circular candidate still needs the complete acceleration sum to vanish tangentially, along with its radial equation and independent retained-history and energy accounts.
+Above $\pi/2$, signed tangential cancellation becomes possible. A uniform circular history solves the Master Equation when the complete sum vanishes tangentially and supplies the required inward radial acceleration at every phase. A conserved energy for that history requires its own derivation.
 
 ---
 
@@ -1066,7 +1066,7 @@ Two distinct balance mechanisms are now mathematically visible:
 
 2. **Higher-speed multi-branch redistribution.** At larger $s$, additional self branches turn on and redistribute the outward response across several winding sectors. In that regime the detailed balance depends on the full transmitter-side weighted sum over all active branches rather than on the principal branch alone.
 
-**Current status**: The same-sheet per-hit $T>0$ result excludes only the restricted same-sheet chart. The complete unregularized signed simple-root ledger has algebraic circular candidates, beginning near $s=3.07036$, so existence is measured rather than excluded on that chart. The maximum-curvature state remains uncertified for the isolated two-body system because finite-event continuation, retained-history persistence, wake-boundary closure, and return-map stability have not been established.
+The positive tangential contributions on the restricted sheet exclude a uniform circle on that sheet alone. At $s\approx3.07036$, older partner hits supply the opposing tangential acceleration. The complete sum gives an exact periodic circle of the unchanged Master Equation. Its response to small disturbances rules it out as a stable maximum-curvature binary, as the circular balance and perturbation analysis below shows.
 
 A proposed grazing branch requires an event treatment in addition to smooth-arc Floquet analysis. A Conley index records topological information about an isolated invariant set; an isolating neighborhood need not trap nearby forward trajectories. A persistent index can describe a saddle and does not by itself identify a periodic orbit or prove attraction. For a history-space grazing continuation, one must establish the applicable compactness and admissibility conditions, identify the continued invariant set, and separately prove trapping or contraction toward the orbit. Failure of an index comparison on one neighborhood diagnoses that continuation attempt, not every possible MCB branch.
 
@@ -1405,7 +1405,7 @@ The canonical principal-partner tangential coefficient is $0.7083439236$ at $s=6
 
 On $1<s<20$, the analyzer scan finds no tangential zero in the restricted ledger containing the principal partner root and every self root. Its measured minimum is approximately $0.2389668633$ in units $\kappa\epsilon^2/R^2$ at $s\approx1.7972747766$. Its radial coefficient changes sign at $s\approx1.8471246228$, not at $\pi/2$; the two values solve different balance equations, so their proximity has no derived significance.
 
-The complete ledger gives the opposite existence verdict because older partner roots cannot be omitted. The measured simple-root zeros are:
+Including the older partner hits gives the following numerical balance points in the circular scan.
 
 | $s$ | Net radial coefficient, outward positive | Algebraic radius $R/R_*$ |
 | ---: | ---: | ---: |
@@ -1413,7 +1413,11 @@ The complete ledger gives the opposite existence verdict because older partner r
 | $6.2184549634$ | $-1.2902686401$ | $0.0333668459$ |
 | $9.3764360282$ | $-1.8001431321$ | $0.0204753554$ |
 
-At each listed point the complete tangential coefficient is zero to the scan tolerance and the radial coefficient is inward, so the algebraic circular conditions have solutions inside the searched domain. This establishes measured existence on the current unregularized simple-root chart; it does not certify a periodic history. Each older branch descends from a $J=0$ birth and still needs the common finite-event convention, retained root ledger, wake-boundary account, and return-map stability certificate.
+**Existence.** The table gives rounded measurements. For the first row, an interval calculation proves that the unchanged Master Equation admits an exact periodic binary. At every receiver event there are three ordinary partner hits and one positive-delay self-hit. Enclosing all four delay roots gives a continuous total tangential coefficient with opposite signs at the ends of a speed interval around $s=3.07036$. At its exact zero the radial coefficient is strictly inward. Choosing the radius so that the inward acceleration equals $s^2/R$ fixes $R/R_*\approx0.08694167$ in the chapter's normalized units. Advancing the pair in phase rotates every emission point, receiver and acceleration together. The balance at one phase therefore holds at every absolute time.
+
+**Stability.** An independent Cartesian calculation of the linearized delayed acceleration encloses two positive real growth rates for disturbances in the pair's common radius and phase. The corresponding disturbances grow exponentially to first order. There is also a local nonlinear result for complete past histories compatible with the equation at release. Some such histories can start arbitrarily close to the circle, even outside mirror symmetry, and leave a fixed neighborhood of its rigid-motion orbit in finite time. Here distance compares position and velocity histories together with their first derivatives. All eight ordinary hits persist through departure. Whether the pair subsequently remains bound is open.
+
+**Formation.** On the exact history the two architrinos have always circled above wake speed. Each of the four hits has positive delay and a nonzero transmitter factor throughout the orbit. A pair prepared below wake speed would have to pass through wake speed to reach this motion. The circular solution supplies no history through that transition.
 
 The measurement is conditional on the canonical line of action from the transmitter's emission point to the receiver event. A counterfactual inertially extrapolated construction replaces only the acceleration direction by
 $$
@@ -1440,9 +1444,9 @@ $$
 
 while retaining the actual causal roots, emission-site distance, and canonical transmitter-side acceleration weight. This convention isolates the line-of-action sensitivity without substituting a different wake-density law.
 
-The recomputed complete ledger moves the first three emission-site candidates off both balance conditions:
+Applying the extrapolated direction at the three tabulated speeds gives the following acceleration coefficients.
 
-| Emission-site candidate $s$ | Extrapolated-direction radial coefficient | Extrapolated-direction tangential coefficient |
+| Emission-site balance speed $s$ | Extrapolated-direction radial coefficient | Extrapolated-direction tangential coefficient |
 | ---: | ---: | ---: |
 | $3.0703566254$ | $+0.1986630540$ | $-0.3350989817$ |
 | $6.2184549634$ | $+0.1969175233$ | $-0.1271086141$ |
@@ -1454,9 +1458,9 @@ The same counterfactual ledger has tangential zeros near $s=3.2253960989$, $6.22
 
 The equilibrium criterion therefore fails before stability analysis: none of the extrapolated-direction zeros is a circular solution, so a Floquet multiplier or delayed-history spectrum about those rows would have no dynamical referent. This is an acceleration-balance negative for the measured counterfactual candidates, not a measured instability.
 
-The autonomous wake-state reduction in [Master Equation](master-equation.md#autonomous-emission-labeled-wake-transport) resolves the regular-domain ontology dependency under the present postulates. A fixed emission-site center with radius growing at absolute speed $c_f$ has the canonical emission-site normal and the canonical $c_f/|D_t|$ weight. Redirecting only the acceleration is not a surface-normal response; moving the emitted center inertially changes absolute propagation speed, causal support, and root weight. The extrapolated calculation therefore remains a sensitivity diagnostic and does not eliminate the canonical emission-site candidates.
+The autonomous wake-state reduction in [Master Equation](master-equation.md#autonomous-emission-labeled-wake-transport) resolves the regular-domain ontology dependency under the present postulates. A fixed emission-site center with radius growing at absolute speed $c_f$ has the canonical emission-site normal and the canonical $c_f/|D_t|$ weight. Redirecting only the acceleration is not a surface-normal response; moving the emitted center inertially changes absolute propagation speed, causal support, and root weight. The extrapolated calculation measures how the balance depends on that change of direction.
 
-The circular result forecloses neither non-circular contraction nor the symmetric logarithmic spiral, multi-architrino braids, or Noether sea embedded configurations. It also does not yet establish the circular MCB: it promotes the current chart from an unanswered algebraic question to a measured candidate family while leaving finite-event persistence and stability open.
+The local departure result applies to the isolated circular pair at the first tabulated speed. Noncircular contraction, the symmetric logarithmic spiral, multi-architrino braids and configurations embedded in the Noether sea have different delayed histories and require their own acceleration and stability analyses.
 
 ---
 
@@ -2277,7 +2281,9 @@ For $K(T)$ to diverge, $\mathcal{W}(T)$ must decrease without bound.
 
 ## Summary
 
-The circular atlas establishes exact delay equations, signed-sheet root thresholds, and canonically weighted radial and tangential coefficients. The principal partner branch cannot form a particle-only constant-speed circle because its tangential acceleration is positive. The complete unregularized canonical simple-root ledger does contain algebraic radial/tangential balance points, so the circular ansatz is not excluded at that level. Redirecting the acceleration toward an inertially extrapolated emission site removes those candidates and supplies no replacement equilibrium in the analyzer scan on $1<s<20$, but the autonomous fixed-speed wake state rejects that construction as the local response of the present causal surfaces. A maximum-curvature binary remains conditional: the canonical candidates must survive one finite singular-event convention, retained-history transport, wake-boundary exchange, return-map stability, Jacobian floors, and the action-derived conservation charges on one retained history record.
+The principal partner hit gives a forward tangential acceleration. At $s\approx3.07036$, summing all three partner hits and the positive-delay self-hit at each receiver cancels the tangential acceleration and supplies the inward acceleration of an exact periodic binary. Rotational symmetry sustains this balance for the entire circular history under the unchanged Master Equation. The scan with an inertially extrapolated emission site found no corresponding circular balance for $1<s<20$ under that change of direction.
+
+The exact circle has two growing linear modes. Compatible disturbances can carry the binary away from the orbit while all eight hits persist, so this circle cannot serve as a stable maximum-curvature binary. How a slower pair could reach above-wake-speed motion, and whether a departing pair remains bound, are separate dynamical questions.
 
 ## References
 

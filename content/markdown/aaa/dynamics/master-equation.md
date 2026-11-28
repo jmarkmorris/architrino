@@ -247,7 +247,7 @@ $$
 
 [View →](../../../../equation-mapping.html#corpus-equation-78c541d435a0c862)
 
-The acceleration direction is not an additional choice. It is the local normal of the actual wake sphere where that sphere meets the receiver, so it points from the emission site to the receiver.
+The wake geometry fixes the outward normal at the hit. The canonical Master Equation makes the acceleration contribution linear in the arriving signed wake density and parallel to the normal, outward for like polarities and inward for opposite polarities. The inverse-square dependence enters this response through the uniform surface density.
 
 The transparent regular-domain reception rule leaves the kinematic wake surface unchanged and adds the receiver-local acceleration contribution
 $$
@@ -296,14 +296,14 @@ $$
 
 Constant emission time is pushed through the moving transmitter's sequence of sphere centers. Where successive spheres bunch together, the receiver encounters a larger surface density. That geometric conversion produces the canonical acceleration weight $c_f/|D_t|$; receiver velocity is unnecessary because reception time was held fixed during the collapse.
 
-This state also adjudicates the inertially extrapolated direction under the current ontology. A direction-only replacement aimed at
+The same geometry distinguishes two ways of interpreting an inertially extrapolated direction. A direction aimed at
 $$
 \mathbf X_t(T_e)+\mathbf V_t(T_e)(T_r-T_e)
 $$
 
 [View →](../../../../equation-mapping.html#corpus-equation-2513ee184a5d4797)
 
-is not normal to the emitted surface above. Moving the surface center to that extrapolated point would instead give surface-element velocity
+generally differs from the normal to the emitted surface. Moving the surface center to that extrapolated point would give surface-element velocity
 $$
 \mathbf V_t(T_e)+c_f\boldsymbol\omega,
 $$
@@ -323,11 +323,13 @@ $$
 
 not the canonical transmitter-velocity denominator.
 
-The alternative has only two coherent interpretations, and both leave the current wake ontology. If only the arrow changes, it no longer follows the wake surface normal. If the sphere itself moves with the extrapolated center, its points no longer propagate at the fixed absolute speed $c_f$, and its arrival weight changes as well.
+Changing only the acceleration direction changes the reception law while preserving the original wake arrivals. Moving the center changes the propagation law, the arrival times and their weight.
 
 > Claim grade: derived for the regular-domain state reduction from fixed-speed causal-surface propagation, constant emission measure, and receiver-local surface-normal response; measured for the finite-difference and mollified-quadrature checks performed by the [causal-wake update-law instrument](../../../../scripts/equation-mapping/derive-causal-wake-update-law.mjs). Falsifier: a fixed-speed independently evolving wake whose local normal is the extrapolated direction would refute the directional conclusion; failure of the quadrature to converge to $c_f/|D_t|$ on a certified simple root would refute the measured weight reduction.
 
-This result closes only the regular kinematic substate and its line-of-action decision. Transparent reception does not supply the missing maturity, wake energy, wake momentum, or reception-transfer accounts needed for a finite coincident same-transmitter birth and simultaneous energy, momentum, and angular-momentum closure. Those obligations remain fail closed; the present derivation must not be cited as an account-complete Master Equation closure.
+A self-consistent motion of an infinite cubic lattice with alternating polarities shows where the canonical reception law reaches its limit. Members at neighboring sites move in opposite directions along a common axis. They reach wake speed together, while still separated and with finite acceleration along each member's velocity.
+
+The obstruction arises in continuing the motion. Consider any continuation in which every member stays within one third of a lattice spacing of its own site. The combined acceleration from other members stays bounded when summed in the prescribed blocks of eight. At the arrival it still points forward. Continuing with continuous velocity would therefore bring each member into its own arbitrarily young wakes. Their forward acceleration has a divergent time integral, which rules out a continuation with continuous velocity that satisfies the ordinary acceleration equation by integration. The canonical equation supplies no outgoing motion in this class. Changing the response to these self-hits defines a separate variation of the Master Equation. Deriving conserved energy, momentum and angular momentum for wake transport and reception remains a separate question.
 
 #### Caustic Transit and Finite Impulse
 
@@ -3810,7 +3812,7 @@ This closed form is the independent directional reference used by the executable
 
 The full branchwise recomputation changes the existence verdict for that counterfactual. At the first three canonical emission-site candidates $\beta_f\approx3.0703566254$, $6.2184549634$, and $9.3764360282$, the extrapolated-direction radial coefficients are respectively $+0.1986630540$, $+0.1969175233$, and $+0.1881554019$, while the tangential coefficients are $-0.3350989817$, $-0.1271086141$, and $-0.0742863069$. Each row is outward and tangentially unbalanced. The counterfactual ledger develops replacement tangential zeros near $\beta_f\approx3.2253960989$, $6.2226379612$, and $9.3769260902$, but their radial coefficients remain outward. A scan through $1<\beta_f<20$ finds six tangential zeros and no simultaneous inward-radial point.
 
-> Claim grade: measured for the stated counterfactual ledger. This result shows that the canonical algebraic candidates are line-of-action sensitive; it does not make the extrapolated construction part of the Master Equation. The [autonomous emission-labeled wake transport](#autonomous-emission-labeled-wake-transport) derives the canonical direction and weight on regular support from the present fixed-speed wake ontology. The direction-only extrapolated construction is not the wake-surface normal, while a coherently moving extrapolated center changes the propagation law, causal support, and collapse weight. Falsifier: a recomputation of the declared counterfactual ledger on the same root set that does not reproduce the reported residual pattern would reject the measurement.
+> Claim grade: measured for the stated counterfactual ledger. The reported residuals depend on the chosen line of action. In the [regular wake-transport derivation](#autonomous-emission-labeled-wake-transport), fixed-speed propagation determines the normal and the density of arriving surfaces. The canonical reception law uses that normal as its acceleration axis and weights the contribution linearly by density. Changing only the direction alters the response on the same roots. Moving the center also changes the roots and their weights. Recomputing the counterfactual ledger on those same canonical roots would refute the measurement if it gave a different residual pattern.
 
 The equilibrium test precedes every stability test. Because all extrapolated-direction tangential zeros in the searched domain have outward radial acceleration, none is a circular equilibrium and no linearized delay spectrum about those rows is meaningful. The stability result is therefore not applicable after acceleration-balance failure; it is not a measured instability.
 

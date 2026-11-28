@@ -39,6 +39,14 @@ The [stationary fixture obligation repair](analysis/saturday-stationary-fixture-
 
 Plainly: the task asks whether avoiding expensive close encounters is worth the information lost, and exactly what the solver would do when a path reaches the proposed zone. It does not assume that keeping paths outside the zone reproduces the original motion.
 
+### Exact cubic histories near coalescing roots
+
+Assess the centered residual enclosure on ambiguous cells of zero-error cubic histories, using exact-polynomial isolation as an independent reference and a possible further fallback. In the [quartet reproducer and prescribed cubic control](../master-equation-closure/collinear-research/analysis/smooth-reception-cubic-fold-2026-11-23.md#reproducible-solver-comparison), the EOM solver fails closed with an unresolved transmitter sign on known ordinary roots. Exact rational isolation gives one, three and one roots on the three quartet inputs and correctly identifies the separate true triple-root control. The midpoint quartet input is retained as `axial/cusp-repro/mesh-65536-.001404-1.dat.gz` under the named flight evidence directory.
+
+An [isolated research build](../master-equation-closure/collinear-research/analysis/smooth-reception-cubic-fold-2026-11-23.md#an-isolated-centered-residual-experiment) adds the mean-value enclosure of the residual on an ambiguous source-time cell. It certifies all 22 ordinary inputs, including the five falsely unresolved inputs, while retaining the true double- and triple-root dispositions. Before production adoption, assess broader resource cost, admission of exact versus error-carrying histories, strict-past and join semantics, and complement coverage under the existing service contract. A general exact-polynomial fallback also requires its own cost and contract assessment.
+
+The [expanded preparation survey](analysis/smooth-short-range-trajectory-qualification-2026-11-23.md#singularities-and-next-qualification) now covers 120 exact cubics and 48 error-carrying histories. The [free ordinary affine-source check](analysis/ordinary-affine-fold-2026-11-23.md) now detects proven finite-age transverse folds on a proposed quadratic receiver step. Its local supports include self and partner arrivals. General accelerated emitters, unresolved near-grazing cases, whole-step complement coverage, constrained candidates and their cost remain open.
+
 ## Queued
 
 ### EOM-007 — EOM application surface

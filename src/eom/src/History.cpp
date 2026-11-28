@@ -513,6 +513,21 @@ void CubicHistorySegment::require_time(const Interval& time) const {
   }
 }
 
+bool CubicHistorySegment::continues_same_nominal_affine(const CubicHistorySegment& next) const {
+  if (exact_decimal(t_end_token_) != exact_decimal(next.t_start_token_)) return false;
+  const ExactRational duration = exact_decimal(t_end_token_) - exact_decimal(t_start_token_);
+  for (std::size_t k = 0; k < 3; ++k) {
+    const auto& a = coefficient_tokens_[k];
+    const auto& b = next.coefficient_tokens_[k];
+    if (exact_decimal(a[2]) != 0 || exact_decimal(a[3]) != 0 ||
+        exact_decimal(b[2]) != 0 || exact_decimal(b[3]) != 0) return false;
+    const auto v = exact_decimal(a[1]);
+    if (v != exact_decimal(b[1]) || exact_decimal(a[0]) + duration*v != exact_decimal(b[0]))
+      return false;
+  }
+  return true;
+}
+
 Interval CubicHistorySegment::polynomial_interval(
     const std::array<Interval, 4>& coefficients,
     const Interval& time) const {
@@ -868,6 +883,15 @@ struct HistorySegmentSequence::Storage {
   std::size_t tail_cache_start = 0U;
   std::shared_ptr<ExactTerminalCache> exact_terminal_cache =
       std::make_shared<ExactTerminalCache>();
+  std::shared_ptr<const ExactSegmentEndpoint> terminal_endpoint(
+      const HistorySegmentSequence& sequence) const {
+    std::lock_guard lock(exact_terminal_cache->mutex);
+    if (!exact_terminal_cache->endpoint) {
+      exact_terminal_cache->endpoint = std::make_shared<const ExactSegmentEndpoint>(
+          exact_segment_endpoint(*sequence.pin(sequence.size() - 1U)));
+    }
+    return exact_terminal_cache->endpoint;
+  }
   std::size_t size = 0U;
 
   void rebuild_index() {
@@ -1160,17 +1184,14 @@ void HistorySegmentSequence::validate_append(
     throw std::out_of_range(
         "empty history segment sequence cannot validate an append");
   }
-  const auto cache = storage_->exact_terminal_cache;
-  std::shared_ptr<const ExactSegmentEndpoint> endpoint;
-  {
-    std::lock_guard lock(cache->mutex);
-    if (!cache->endpoint) {
-      cache->endpoint = std::make_shared<const ExactSegmentEndpoint>(
-          exact_segment_endpoint(*pin(size() - 1U)));
-    }
-    endpoint = cache->endpoint;
-  }
-  validate_segment_join(*endpoint, segment);
+  validate_segment_join(*storage_->terminal_endpoint(*this), segment);
+}
+
+std::array<double, 3> HistorySegmentSequence::nominal_terminal_value(bool velocity) const {
+  if (empty()) throw std::out_of_range("empty history has no terminal state");
+  const auto endpoint = storage_->terminal_endpoint(*this);
+  const auto& value = velocity ? endpoint->velocity : endpoint->position;
+  return {value[0].convert_to<double>(), value[1].convert_to<double>(), value[2].convert_to<double>()};
 }
 
 std::size_t HistorySegmentSequence::resident_segment_count() const noexcept {
@@ -1915,11 +1936,19 @@ HistoryEndpointState RetainedHistory::endpoint_state_hull() const {
 }
 
 std::array<double, 3> RetainedHistory::nominal_position(double time) const {
-  return segments_.pin(segment_index_at(time))->nominal_position(time);
+  const auto i = segment_index_at(time);
+  const auto segment = segments_.pin(i);
+  if (i + 1U == segments_.size() && time == segment->t_end())
+    return segments_.nominal_terminal_value(false);
+  return segment->nominal_position(time);
 }
 
 std::array<double, 3> RetainedHistory::nominal_velocity(double time) const {
-  return segments_.pin(segment_index_at(time))->nominal_velocity(time);
+  const auto i = segment_index_at(time);
+  const auto segment = segments_.pin(i);
+  if (i + 1U == segments_.size() && time == segment->t_end())
+    return segments_.nominal_terminal_value(true);
+  return segment->nominal_velocity(time);
 }
 
 std::array<double, 3> RetainedHistory::nominal_acceleration(double time) const {

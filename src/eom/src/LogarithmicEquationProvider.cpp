@@ -12,25 +12,8 @@ namespace architrino::eom {
 bool logarithmic_equation_selected(const NativeCoupledEvolutionRequest& r) {
   return r.equation_selection && (r.equation_selection->composition_id == "logarithmic/v1" || r.equation_selection->composition_id == "logarithmic-surface/v1");
 }
-bool retained_publication_required(const NativeCoupledEvolutionRequest& r) {
-  return r.surface_geometry.has_value() || logarithmic_equation_selected(r);
-}
 void admit_logarithmic_preparation(const RetainedHistory& h) {
-  // One exact affine segment is a coherent C1 history with independently
-  // known acceleration zero. Arbitrary error tubes do not prove coherence.
-  if (!h.uniform_circular_endpoint_certificate()) {
-    if (h.segments().size() != 1)
-      throw EquationAdmissionError("logarithmic_preparation_not_certified", "use one exact affine segment or a certified circular factory history");
-    const auto& s = h.segments().front();
-    for (std::size_t i = 0; i < 3; ++i) {
-      for (const auto* token : {&s.coefficient_tokens()[i][2], &s.coefficient_tokens()[i][3], &s.position_error_tokens()[i], &s.velocity_error_tokens()[i]})
-        if (equation_decimal_identity(*token) != "0")
-          throw EquationAdmissionError("logarithmic_preparation_not_certified", "affine preparation requires exact zero higher coefficients and errors");
-    }
-  }
-  for (const auto& s : h.segments())
-    if (!(norm(s.velocity_interval(Interval(s.t_start_interval().lower(), s.t_end_interval().upper()))).upper() < 1))
-      throw EquationAdmissionError("logarithmic_preparation_not_certified", "ordinary logarithmic history chart requires certified speed strictly below 1; no speed is modified");
+  admit_coherent_ordinary_preparation(h, RadialKernel::logarithmic_inverse_distance);
 }
 namespace {
 class LogarithmicEquationProvider final : public EquationProvider {
@@ -53,14 +36,9 @@ class LogarithmicEquationProvider final : public EquationProvider {
     if (r.error_bound_checking != "strict" && r.error_bound_checking != "none")
       throw EquationAdmissionError("invalid_error_bound_checking", "error-bound checking must be none or strict");
     if (s.constraint != "none" || s.method != "numerical" || r.surface_geometry ||
-        r.integration_method != kOrdinaryIntegrationSelection || r.chart_policy != "sharp" ||
-        !r.joint_histories.empty() || !r.joint_root_point_states.empty() ||
-        !r.adjudicated_finite_width_pairs.empty() || r.joint_state_fallback_already_applied ||
-        r.allow_pending_finite_width_exit || r.use_synchronized_multirate_publication ||
-        r.use_quarter_step_publication || r.use_certificate_cost_feedback ||
-        r.force_event_precision_escalation || r.matched_pair_enclosure_policy != "disabled" ||
-        r.validated_population_evidence || equation_decimal_identity(r.far_field_enclosure_fraction) != "0")
-      throw EquationAdmissionError("unsupported_model_combination", "logarithmic/v1 supports ordinary sharp unconstrained two-half publication only; joint, finite-width/events, canonical far-field/grouped bounds and optional publication methods are unavailable");
+        r.chart_policy != "sharp")
+      throw EquationAdmissionError("unsupported_model_combination", "logarithmic/v1 requires ordinary sharp, free evolution");
+    admit_direct_sharp_publication(r);
     if (equation_decimal_identity(r.field_speed) != "1e0")
       throw EquationAdmissionError("invalid_normalized_field_speed", "logarithmic/v1 requires exact field_speed=1");
     if (!(Interval::decimal_token(r.coupling).lower() > 0))

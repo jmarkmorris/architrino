@@ -25,6 +25,10 @@ namespace j = boost::json;
 using Object = j::object;
 using Array = j::array;
 void fail(const std::string& code, const std::string& message) { throw EquationAdmissionError(code,message); }
+const char* retained_checkpoint_schema(const NativeCoupledEvolutionRequest& request) {
+  if (request.surface_geometry) return "surface-revalidate-publication/v1";
+  return smooth_reception_selected(request) ? "smooth-short-range-revalidate-publication/v1" : "logarithmic-revalidate-publication/v1";
+}
 void duplicate_check(const boost::property_tree::ptree& tree, const j::value& value) {
   if (value.is_object()) {
     std::set<std::string> keys;
@@ -260,7 +264,7 @@ std::string create_provider_checkpoint(const NativeCoupledEvolutionRequest& r,co
     if(!c.histories.empty())for(auto p=c.histories.front().validated_evidence;p;p=p->previous())chain.push_back(p);
     std::reverse(chain.begin(),chain.end());
     for(auto& p:chain) {if(p->model_identity()!=retained_request_identity(r))fail("checkpoint_model_mismatch","Surface carrier mismatch");const auto& records=p->solutions();if(records.empty())fail("invalid_checkpoint","empty solution carrier");boundaries.push_back(Array{records.front().start_time,records.back().end_time});}
-    out["providerState"]=Object{{"schema",r.surface_geometry?"surface-revalidate-publication/v1":"logarithmic-revalidate-publication/v1"},{"boundaries",boundaries}};
+    out["providerState"]=Object{{"schema",retained_checkpoint_schema(r)},{"boundaries",boundaries}};
   } else {
     auto legacy=r;legacy.equation_selection.reset();legacy.continuation_histories.clear();
     // Persist the accepted prefix even if the invocation ends in rejected
@@ -299,7 +303,7 @@ NativeCoupledEvolutionCertificate resume_provider_checkpoint(const NativeCoupled
       resumed.continuation_histories.push_back({id,std::move(restored)});}
   } else if(retained_publication_required(r)) {
     keys(state,{"schema","boundaries"});
-    if(string(state.at("schema"))!=(r.surface_geometry?"surface-revalidate-publication/v1":"logarithmic-revalidate-publication/v1"))fail("checkpoint_provider_state_mismatch","Surface state schema mismatch");
+    if(string(state.at("schema"))!=retained_checkpoint_schema(r))fail("checkpoint_provider_state_mismatch","retained publication schema mismatch");
     std::vector<NativePublishedPath> current;for(auto& p:r.paths)current.push_back({p.path_id,p.history});
     const auto& records=array(cp.at("histories"));if(records.size()!=r.paths.size())fail("invalid_checkpoint","checkpoint population mismatch");
     std::vector<std::vector<CubicHistorySegment>> full;
@@ -755,7 +759,7 @@ std::string execute_eom_v2_request(const std::string& text,const std::string& ch
     if(!c.steps.empty() && c.steps.back().status=="rejected")halt["possibleBoundaryInterval"]=Array{c.steps.back().attempted_start,c.steps.back().attempted_end};
     Object response{{"schema","eom_evolution_response/v2"},{"errorBoundChecking",r.error_bound_checking},{"contractId","eom_evolution_contract/v2"},{"runId",c.run_id},{"status",c.status},{"modelDigest",model.digest},{"resolvedModel",parse(model.canonical_json)},
       {"acceptedCoverage",Object{{"start",c.start_time},{"end",c.accepted_end_time}}},{"acceptedStepCount",c.accepted_step_count},{"rejectedStepCount",c.rejected_step_count},{"publishedExtensions",extensions(c.histories,c.start_time)},
-      {"ledgers",Object{{"steps",steps},{"partnerRoots",roots},{"pointRoots",point_roots},{!r.surface_geometry && logarithmic_equation_selected(r)?"ordinarySolutions":"surfaceSolutions",solutions}}},{"surfaceDiagnostics",diagnostics},{"evidence",Object{{"method","numerical"},{"constraint",r.surface_geometry?"artificial-surface":"none"},{"numericalAcceptance",r.error_bound_checking=="none"?"display-only":c.evidence_status},{"errorBoundChecking",r.error_bound_checking},{"scientificAcceptance",false}}},
+      {"ledgers",Object{{"steps",steps},{"partnerRoots",roots},{"pointRoots",point_roots},{!r.surface_geometry && retained_publication_required(r)?"ordinarySolutions":"surfaceSolutions",solutions}}},{"surfaceDiagnostics",diagnostics},{"evidence",Object{{"method","numerical"},{"constraint",r.surface_geometry?"artificial-surface":"none"},{"numericalAcceptance",r.error_bound_checking=="none"?"display-only":c.evidence_status},{"errorBoundChecking",r.error_bound_checking},{"scientificAcceptance",false}}},
       {"halt",halt},{"checkpoint",Object{{"schema","eom_provider_checkpoint/v8"},{"digest",checkpoint.empty()?"":string(object(parse(checkpoint)).at("digest"))},{"durable",durable},{"acceptedTime",c.accepted_end_time},{"storageFailure",storage_failure},{"data",checkpoint.empty()?j::value(nullptr):parse(checkpoint)}}}};
     if(v3) {
       // v3: every v2 field keeps its meaning; the execution, the validated

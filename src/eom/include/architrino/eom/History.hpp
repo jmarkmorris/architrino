@@ -179,6 +179,9 @@ class CubicHistorySegment {
   [[nodiscard]] double nominal_speed_upper_bound() const noexcept {
     return nominal_speed_upper_bound_;
   }
+  // Exact equality of two contiguous affine nominal polynomials across a
+  // piece boundary. Storage error radii do not establish this equality.
+  [[nodiscard]] bool continues_same_nominal_affine(const CubicHistorySegment& next) const;
   [[nodiscard]] const std::string& position_error_token() const noexcept {
     return position_error_token_;
   }
@@ -331,6 +334,9 @@ class HistorySegmentSequence {
   [[nodiscard]] PinnedSegment pin(std::size_t index) const;
   [[nodiscard]] CubicHistorySegment front() const;
   [[nodiscard]] CubicHistorySegment back() const;
+  // Round the exact terminal polynomial value once, after evaluating its
+  // decimal coefficients and time. Shares the append validator's cache.
+  [[nodiscard]] std::array<double, 3> nominal_terminal_value(bool velocity) const;
   // Validate a prospective append against the immutable terminal segment.
   // The exact terminal endpoint is cached lazily by the sequence owner so
   // repeated predictor/corrector branches do not reconstruct the same state.

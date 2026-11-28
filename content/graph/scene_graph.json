@@ -9,11 +9,11 @@
       "elementLegendSource": "content/graph/runtime_routes.json"
     },
     "counts": {
-      "nodes": 609,
-      "edges": 1378,
-      "scenes": 392,
+      "nodes": 613,
+      "edges": 1381,
+      "scenes": 394,
       "markdownIndexes": 0,
-      "markdownDocs": 200,
+      "markdownDocs": 202,
       "runtimeEdges": 476,
       "periodicGridRoutes": 119,
       "elementLegendTargets": 3
@@ -2477,6 +2477,18 @@
       "nodeType": "scene"
     },
     {
+      "id": "archie__reading_notes",
+      "name": "Reading Notes",
+      "path": "content/scenes/archie/reading_notes.json",
+      "nodeType": "scene"
+    },
+    {
+      "id": "archie__reading_notes__cosmic_lockdown",
+      "name": "What can an environment distinguish?",
+      "path": "content/scenes/archie/reading-notes/cosmic_lockdown.json",
+      "nodeType": "scene"
+    },
+    {
       "id": "content/generated/markdown/textbook/toc.md",
       "name": "Textbook TOC",
       "path": "content/generated/markdown/textbook/toc.md",
@@ -2684,6 +2696,18 @@
       "id": "content/markdown/aaa/archie/photon-guide.md",
       "name": "Photon Guide",
       "path": "content/markdown/aaa/archie/photon-guide.md",
+      "nodeType": "markdown_doc"
+    },
+    {
+      "id": "content/markdown/aaa/archie/reading-notes.md",
+      "name": "Reading Notes",
+      "path": "content/markdown/aaa/archie/reading-notes.md",
+      "nodeType": "markdown_doc"
+    },
+    {
+      "id": "content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md",
+      "name": "What can an environment distinguish?",
+      "path": "content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md",
       "nodeType": "markdown_doc"
     },
     {
@@ -4126,6 +4150,24 @@
       "name": "How This Art Is Made",
       "path": "content/scenes/archie/project.json",
       "searchTarget": "content/scenes/archie/project.json",
+      "implicit": false
+    },
+    {
+      "nodeId": "scene:content/scenes/archie/reading_notes.json",
+      "nodeType": "scene",
+      "id": "archie__reading_notes",
+      "name": "Reading Notes",
+      "path": "content/scenes/archie/reading_notes.json",
+      "searchTarget": "content/scenes/archie/reading_notes.json",
+      "implicit": false
+    },
+    {
+      "nodeId": "scene:content/scenes/archie/reading-notes/cosmic_lockdown.json",
+      "nodeType": "scene",
+      "id": "archie__reading_notes__cosmic_lockdown",
+      "name": "What can an environment distinguish?",
+      "path": "content/scenes/archie/reading-notes/cosmic_lockdown.json",
+      "searchTarget": "content/scenes/archie/reading-notes/cosmic_lockdown.json",
       "implicit": false
     },
     {
@@ -7522,6 +7564,24 @@
       "implicit": false
     },
     {
+      "nodeId": "markdown_doc:content/markdown/aaa/archie/reading-notes.md",
+      "nodeType": "markdown_doc",
+      "id": "content/markdown/aaa/archie/reading-notes.md",
+      "name": "Reading Notes",
+      "path": "content/markdown/aaa/archie/reading-notes.md",
+      "searchTarget": "content/markdown/aaa/archie/reading-notes.md",
+      "implicit": false
+    },
+    {
+      "nodeId": "markdown_doc:content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md",
+      "nodeType": "markdown_doc",
+      "id": "content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md",
+      "name": "What can an environment distinguish?",
+      "path": "content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md",
+      "searchTarget": "content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md",
+      "implicit": false
+    },
+    {
       "nodeId": "markdown_doc:content/markdown/aaa/archie/research-notebook.md",
       "nodeType": "markdown_doc",
       "id": "content/markdown/aaa/archie/research-notebook.md",
@@ -9278,7 +9338,7 @@
       "to": "scene:content/scenes/archie/comics.json",
       "edgeType": "subscene",
       "source": "content/scenes/archie/archie.json",
-      "field": "scene.children[8]"
+      "field": "scene.children[9]"
     },
     {
       "from": "scene:content/scenes/archie/archie.json",
@@ -9292,7 +9352,7 @@
       "to": "scene:content/scenes/archie/github_presence_and_community.json",
       "edgeType": "subscene",
       "source": "content/scenes/archie/archie.json",
-      "field": "scene.children[7]"
+      "field": "scene.children[8]"
     },
     {
       "from": "scene:content/scenes/archie/archie.json",
@@ -9303,24 +9363,31 @@
     },
     {
       "from": "scene:content/scenes/archie/archie.json",
-      "to": "scene:content/scenes/archie/support_architrino_research.json",
+      "to": "scene:content/scenes/archie/reading_notes.json",
       "edgeType": "subscene",
       "source": "content/scenes/archie/archie.json",
-      "field": "scene.children[5]"
+      "field": "scene.children[4]"
     },
     {
       "from": "scene:content/scenes/archie/archie.json",
-      "to": "scene:content/scenes/archie/system_card.json",
+      "to": "scene:content/scenes/archie/support_architrino_research.json",
       "edgeType": "subscene",
       "source": "content/scenes/archie/archie.json",
       "field": "scene.children[6]"
     },
     {
       "from": "scene:content/scenes/archie/archie.json",
+      "to": "scene:content/scenes/archie/system_card.json",
+      "edgeType": "subscene",
+      "source": "content/scenes/archie/archie.json",
+      "field": "scene.children[7]"
+    },
+    {
+      "from": "scene:content/scenes/archie/archie.json",
       "to": "scene:content/scenes/archie/textbook_pdf_snapshots.json",
       "edgeType": "subscene",
       "source": "content/scenes/archie/archie.json",
-      "field": "scene.children[4]"
+      "field": "scene.children[5]"
     },
     {
       "from": "scene:content/scenes/archie/archie.json",
@@ -9334,7 +9401,7 @@
       "to": "scene:content/scenes/cosmology/universe.json",
       "edgeType": "subscene",
       "source": "content/scenes/archie/archie.json",
-      "field": "scene.children[9]"
+      "field": "scene.children[10]"
     },
     {
       "from": "scene:content/scenes/archie/branding_and_marketing.json",
@@ -14164,6 +14231,20 @@
       "to": "markdown_doc:content/markdown/aaa/archie/photon-guide.md",
       "edgeType": "markdown_doc",
       "source": "content/scenes/archie/photon.json",
+      "field": "scene.source.path"
+    },
+    {
+      "from": "scene:content/scenes/archie/reading_notes.json",
+      "to": "markdown_doc:content/markdown/aaa/archie/reading-notes.md",
+      "edgeType": "markdown_doc",
+      "source": "content/scenes/archie/reading_notes.json",
+      "field": "scene.source.path"
+    },
+    {
+      "from": "scene:content/scenes/archie/reading-notes/cosmic_lockdown.json",
+      "to": "markdown_doc:content/markdown/aaa/archie/reading-notes/cosmic-lockdown.md",
+      "edgeType": "markdown_doc",
+      "source": "content/scenes/archie/reading-notes/cosmic_lockdown.json",
       "field": "scene.source.path"
     },
     {

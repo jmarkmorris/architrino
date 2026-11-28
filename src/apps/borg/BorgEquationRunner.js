@@ -1,4 +1,4 @@
-import {unconstrainedEquationSelection, unconstrainedResearchEquation} from '../shared/UnconstrainedEquationSelection.js';
+import {unconstrainedEquationSelection, unconstrainedResearchEquation, usesRetainedStrictPublication} from '../shared/UnconstrainedEquationSelection.js';
 import {createEomV2HttpClient} from '../shared/EomV2HttpClient.js';
 import {evaluateEomCubicHistoryAtTime} from '../shared/EomCubicHistoryEvaluation.mjs';
 import {createBorgEomShadowRunConfig,createBorgContinuousRetainedHistories,validateBorgInitialRetainedHistories} from './BorgEomShadowRunner.js';
@@ -10,7 +10,7 @@ export function createBorgEquationRunner(manifest,options={}){
   const seeds=options.initialRetainedHistories?validateBorgInitialRetainedHistories(options.initialRetainedHistories,config):createBorgContinuousRetainedHistories(options.initialFrameRows,manifest,{historyStartTime:config.historyStartTime,historyEndTime:config.startTime,expectedPathCount:config.pathCount});
   const selection=unconstrainedEquationSelection(options),{compositionId,speedDomain}=selection,checking=config.runGrade==='display'?'none':'strict';
   const research = unconstrainedResearchEquation(compositionId);
-  if (research && checking !== 'none') throw new Error('This variant requires Error bound checking None.');
+  if (research && !research.strictSupported && checking !== 'none') throw new Error('This variant requires Error bound checking None.');
   if (research?.pairOnly && seeds.length !== 2) throw new Error('Generate a distribution with two paths to run this variant.');
   const client=createEomV2HttpClient(),controller=new AbortController();
   let target=config.targetDuration,next=config.startTime,index=0,started=false,finished=false,failure=null,checkpoint=null,request=null,task=null,wake;
@@ -25,7 +25,7 @@ export function createBorgEquationRunner(manifest,options={}){
   async function calculate(){
     try{
       const end=Number.isFinite(target)?target:next+60;
-      if(!request)request={schema:'eom_evolution_request/v2',runId:`borg-${crypto.randomUUID()}`,model:{...selection,fieldSpeed:'1',coupling:config.coupling},interval:{start:String(config.startTime),end:String(end)},paths:seeds.map(h=>({pathId:h.pathId,charge:h.charge,history:{kind:'cubic',segments:h.segments.map(({startTime,endTime,...s})=>({...s,start:String(startTime),end:String(endTime)}))}})),numerics:{errorBoundChecking:checking,initialStep:config.initialStep,maximumStep:config.maximumStep,minimumStep:config.minimumStep,rootTolerance:config.rootTolerance,accelerationTolerance:config.accelerationTolerance,positionTolerance:config.positionTolerance,velocityTolerance:config.velocityTolerance,correctionTolerance:config.correctionTolerance,maxStepAttempts:compositionId==='logarithmic/v1'&&checking==='strict'?16:10000,maxRejectedSteps:100,adaptiveGrowth:true},resources:{memoryBytes:config.memoryBudgetBytes}};
+      if(!request)request={schema:'eom_evolution_request/v2',runId:`borg-${crypto.randomUUID()}`,model:{...selection,fieldSpeed:'1',coupling:config.coupling},interval:{start:String(config.startTime),end:String(end)},paths:seeds.map(h=>({pathId:h.pathId,charge:h.charge,history:{kind:'cubic',segments:h.segments.map(({startTime,endTime,...s})=>({...s,start:String(startTime),end:String(endTime)}))}})),numerics:{errorBoundChecking:checking,initialStep:config.initialStep,maximumStep:config.maximumStep,minimumStep:config.minimumStep,rootTolerance:config.rootTolerance,accelerationTolerance:config.accelerationTolerance,positionTolerance:config.positionTolerance,velocityTolerance:config.velocityTolerance,correctionTolerance:config.correctionTolerance,maxStepAttempts:usesRetainedStrictPublication(compositionId)&&checking==='strict'?16:10000,maxRejectedSteps:100,adaptiveGrowth:true},resources:{memoryBytes:config.memoryBudgetBytes}};
       const opts={signal:controller.signal,checkpointMode:'reference',onPaths:event=>{queue.push(chunk(event));next=Number(event.acceptedCoverage.end);notify();}};
       const result=checkpoint?await client.resumeStreamRecord(request,await client.readCheckpoint(checkpoint.id),String(end),opts):await client.evolveStreamRecord(request,opts);
       checkpoint=result.checkpoint;next=Number(result.acceptedCoverage.end);

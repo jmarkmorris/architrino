@@ -1,0 +1,182 @@
+{
+  "operation": "evolve",
+  "request": {
+    "schema": "eom_evolution_request/v2",
+    "runId": "descent-16",
+    "model": {
+      "compositionId": "smooth-short-range/v1",
+      "constraint": "none",
+      "speedDomain": "unrestricted",
+      "boundaryPolicy": "none",
+      "fieldSpeed": "1",
+      "coupling": "1"
+    },
+    "interval": {
+      "start": "0",
+      "end": ".047119140625"
+    },
+    "numerics": {
+      "errorBoundChecking": "none",
+      "initialStep": ".000244140625",
+      "maximumStep": ".000244140625",
+      "minimumStep": ".000244140625",
+      "maxStepAttempts": 10000
+    },
+    "paths": [
+      {
+        "pathId": "0",
+        "charge": "1",
+        "history": {
+          "kind": "cubic",
+          "segments": [
+            {
+              "start": "-131072",
+              "end": "-0.0625",
+              "coefficients": [
+                [
+                  "-131104.000000000000",
+                  "1.000244140625",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ],
+              "positionErrors": [
+                "0",
+                "0",
+                "0"
+              ],
+              "velocityErrors": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "start": "-0.0625",
+              "end": "0",
+              "coefficients": [
+                [
+                  "-0.0625152587890625",
+                  "1.000244140625",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0.0000",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0.0000",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ],
+              "positionErrors": [
+                "0",
+                "0",
+                "0"
+              ],
+              "velocityErrors": [
+                "0",
+                "0",
+                "0"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "pathId": "1",
+        "charge": "-1",
+        "history": {
+          "kind": "cubic",
+          "segments": [
+            {
+              "start": "-131072",
+              "end": "-0.0625",
+              "coefficients": [
+                [
+                  "-131104.062500000000",
+                  "1.000244140625",
+                  "0",
+                  "0"
+                ],
+                [
+                  "-8192.0000",
+                  "0.0625",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ],
+              "positionErrors": [
+                "0",
+                "0",
+                "0"
+              ],
+              "velocityErrors": [
+                "0",
+                "0",
+                "0"
+              ]
+            },
+            {
+              "start": "-0.0625",
+              "end": "0",
+              "coefficients": [
+                [
+                  "-0.1250152587890625",
+                  "1.000244140625",
+                  "0",
+                  "0"
+                ],
+                [
+                  "-0.00390625",
+                  "0.0625",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0.0000",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ],
+              "positionErrors": [
+                "0",
+                "0",
+                "0"
+              ],
+              "velocityErrors": [
+                "0",
+                "0",
+                "0"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

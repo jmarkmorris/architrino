@@ -20,6 +20,7 @@ enum class DisplayResearchEquation {
   delayed_weber,
   darwin,
   three_halves,
+  smooth_short_range,
   triangular_reception,
 };
 

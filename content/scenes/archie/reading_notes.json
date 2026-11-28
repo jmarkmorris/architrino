@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "0.1",
+  "scene": {
+    "id": "archie__reading_notes",
+    "title": "Reading Notes",
+    "type": "Scene-Markdown-View",
+    "units": "relative",
+    "layout": { "type": "static" },
+    "source": {
+      "type": "markdown",
+      "path": "content/markdown/aaa/archie/reading-notes.md"
+    },
+    "view": { "columns": 1, "autoOpen": true }
+  },
+  "objects": []
+}

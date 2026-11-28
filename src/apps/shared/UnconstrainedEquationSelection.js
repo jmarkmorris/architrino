@@ -1,4 +1,5 @@
 const researchEquations = new Map([
+  ['smooth-short-range/v1', { strictSupported: true }],
   ['amplitude-gradient/v1', {}],
   ['maxwell-e/v1', {}],
   ['maxwell-e-m/v1', {}],
@@ -14,6 +15,10 @@ const researchEquations = new Map([
 
 export function unconstrainedResearchEquation(compositionId) {
   return researchEquations.get(compositionId);
+}
+
+export function usesRetainedStrictPublication(compositionId) {
+  return compositionId === 'logarithmic/v1' || researchEquations.get(compositionId)?.strictSupported === true;
 }
 
 export function unconstrainedEquationSelection({
